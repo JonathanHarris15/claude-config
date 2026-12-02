@@ -1,4 +1,7 @@
 {
+  "env": {
+    "CLAUDE_CODE_PLUGIN_DIRS": "~/.claude/mods"
+  },
   "permissions": {
     "allow": [
       "mcp__claude_ai_Atlassian_Rovo__addCommentToJiraIssue",
@@ -30,16 +33,7 @@
       "/Users/jono1505/dev/Method"
     ]
   },
-  "effortLevel": "high",
-  "autoUpdatesChannel": "latest",
-  "skipDangerousModePermissionPrompt": true,
-  "theme": "dark",
-  "inputNeededNotifEnabled": true,
-  "agentPushNotifEnabled": true,
-  "model": "claude-opus-5-5",
-  "env": {
-    "CLAUDE_CODE_PLUGIN_DIRS": "~/.claude/mods"
-  },
+  "model": "opus",
   "hooks": {
     "SessionStart": [
       {
@@ -47,8 +41,8 @@
           {
             "type": "command",
             "command": "git -C \"$HOME/.claude\" pull --ff-only --quiet",
-            "async": true,
-            "timeout": 30
+            "timeout": 30,
+            "async": true
           }
         ]
       }
@@ -59,8 +53,8 @@
           {
             "type": "command",
             "command": "node \"$HOME/.claude/hooks/skill-usage.mjs\" hook",
-            "async": true,
-            "timeout": 10
+            "timeout": 10,
+            "async": true
           }
         ]
       }
@@ -72,11 +66,28 @@
           {
             "type": "command",
             "command": "node \"$HOME/.claude/hooks/skill-usage.mjs\" hook",
-            "async": true,
-            "timeout": 10
+            "timeout": 10,
+            "async": true
           }
         ]
       }
     ]
+  },
+  "extraKnownMarketplaces": {
+    "codegraph": {
+      "source": {
+        "source": "github",
+        "repo": "JonathanHarris15/codegraph"
+      }
+    }
+  },
+  "effortLevel": "high",
+  "autoUpdatesChannel": "latest",
+  "skipDangerousModePermissionPrompt": true,
+  "theme": "dark",
+  "inputNeededNotifEnabled": true,
+  "agentPushNotifEnabled": true,
+  "enabledPlugins": {
+    "codegraph-app@codegraph": true
   }
 }

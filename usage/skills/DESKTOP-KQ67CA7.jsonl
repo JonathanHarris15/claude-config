@@ -48,3 +48,16 @@
 {"skill":"prototype","by":"claude","at":"2026-11-19T16:31:37.319Z","session":"13b918ba-9d2b-4301-8804-df30c88f95af"}
 {"skill":"plan-ticket","by":"claude","at":"2026-11-19T16:32:37.503Z","session":"2443373e-cf24-4c7a-b077-aa90bc01844f"}
 {"skill":"sync-config","by":"you","at":"2026-11-24T18:56:00.546Z","session":"cd0a5ccc-9e4b-425f-81a9-acf88739b66f"}
+{"skill":"plan-ticket","by":"you","at":"2026-11-24T20:29:32.408Z","session":"5b08f7cc-2699-465f-891a-a6468ce2b736"}
+{"skill":"tracker","by":"claude","at":"2026-11-24T20:29:49.070Z","session":"5b08f7cc-2699-465f-891a-a6468ce2b736"}
+{"skill":"to-prd","by":"claude","at":"2026-11-24T20:35:52.092Z","session":"5b08f7cc-2699-465f-891a-a6468ce2b736"}
+{"skill":"to-subtasks","by":"claude","at":"2026-11-24T20:38:01.798Z","session":"5b08f7cc-2699-465f-891a-a6468ce2b736"}
+{"skill":"dataviz","by":"claude","at":"2026-11-29T22:49:34.466Z","session":"df17aa13-d8eb-4498-b209-3d8000cc7505"}
+{"skill":"create-ticket","by":"claude","at":"2026-11-30T01:51:01.758Z","session":"157a6542-3505-4957-84e3-9d872e4470fe"}
+{"skill":"tracker","by":"claude","at":"2026-11-30T01:51:04.320Z","session":"157a6542-3505-4957-84e3-9d872e4470fe"}
+{"skill":"artifact-capabilities","by":"claude","at":"2026-11-30T14:41:39.630Z","session":"7ead36b4-99bf-4b0a-899f-835a6252a4c7"}
+{"skill":"artifact-capabilities","by":"claude","at":"2026-11-30T14:47:01.046Z","session":"44f7a551-5e74-411c-8903-0008a458e902"}
+{"skill":"plan-ticket","by":"claude","at":"2026-11-30T16:40:39.245Z","session":"5f0b0868-951d-4005-bd44-9cba5302ef8e"}
+{"skill":"implement","by":"claude","at":"2026-11-30T17:04:57.359Z","session":"5f0b0868-951d-4005-bd44-9cba5302ef8e"}
+{"skill":"review","by":"claude","at":"2026-11-30T17:18:34.805Z","session":"5f0b0868-951d-4005-bd44-9cba5302ef8e"}
+{"skill":"sync-config","by":"you","at":"2026-12-02T16:22:39.377Z","session":"4a8ebaf6-3788-4efd-bf87-489e57ef8772"}
