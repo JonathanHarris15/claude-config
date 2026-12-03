@@ -89,5 +89,6 @@
   "agentPushNotifEnabled": true,
   "enabledPlugins": {
     "codegraph-app@codegraph": true
-  }
+  },
+  "switchModelsOnFlag": false
 }

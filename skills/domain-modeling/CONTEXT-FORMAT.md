@@ -4,6 +4,9 @@ This is the format for the glossary wherever it lives: `CONTEXT.md` in the repo,
 in whatever tool holds the docs (see [the tracker skill](../tracker/SKILL.md)). The file names below are for the repo;
 outside it, each context gets its own `Glossary — <Context>` page.
 
+**Not on Docs `codegraph`.** There the glossary is `codegraph/terms/`, one term to a file in
+codegraph's own format, written by the `codegraph-app:terms` skill. None of this file applies.
+
 ## Structure
 
 ```md

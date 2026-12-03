@@ -9,7 +9,11 @@ Actively build and sharpen the project's domain model as you design. This is the
 
 ## Where it lives
 
-Check the project's **Docs** switch in [the tracker skill](../tracker/SKILL.md). If it isn't `repo`, the glossary and the ADRs are pages in that tool, and its backend file says how to find, create and edit them. Everything below about challenging terms and writing them down still applies: only the place changes. The rest of this section covers `repo`.
+Check the project's **Docs** switch in [the tracker skill](../tracker/SKILL.md).
+
+**If it's `codegraph`, you don't write the files yourself.** The glossary is `codegraph/terms/` and the ADRs are `codegraph/adr/`, in codegraph's own format. Do the thinking here as usual (challenge terms, pick the decision), then hand each settled term to `codegraph-app:terms` and each decision to `codegraph-app:decide`. Ignore the file layouts below and the two format files. Never create `CONTEXT.md` or `docs/adr/` in such a repo.
+
+If it's anything else but `repo`, the glossary and the ADRs are pages in that tool, and its backend file says how to find, create and edit them. Everything below about challenging terms and writing them down still applies: only the place changes. The rest of this section covers `repo`.
 
 Most repos have a single context:
 

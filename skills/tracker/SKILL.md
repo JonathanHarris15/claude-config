@@ -18,10 +18,18 @@ and the backend file says how it works there.
 | Switch | Values | What it holds |
 | --- | --- | --- |
 | **Tickets** | `notion`, `jira`, `github`, or the name of another tool | Epics, tickets, sub-tasks, the board |
-| **Docs** | `notion`, `repo`, or the name of another tool | The glossary, ADRs and write-ups |
+| **Docs** | `notion`, `repo`, `codegraph`, or the name of another tool | The glossary, ADRs and write-ups |
 
 They move apart. A project can keep tickets in GitHub and docs in the repo, or tickets in Jira and
 docs in Notion, so never read one switch from the other.
+
+**Docs `codegraph` is for a repo set up for codegraph** (it has `codegraph.config.json` at its
+root). Its glossary is `codegraph/terms/` and its ADRs are `codegraph/adr/`, one to a file, and
+codegraph's check holds the code to them, so a term or decision written anywhere else is never
+read. Write them only through the codegraph plugin's skills: `codegraph-app:terms` for a term,
+`codegraph-app:decide` for an ADR. They know the file format, which is not the one in
+domain-modeling. Never write `CONTEXT.md`, `docs/adr/` or a Notion `Decision` page for such a
+project, whatever holds its tickets.
 
 | Tickets | Backend file |
 | --- | --- |
@@ -80,6 +88,7 @@ No block, but a repo? Look before you ask. These cost nothing and rarely mislead
 | Links to `notion.so` / `notion.site` / `app.notion.com` | Same | Notion |
 | Links to `linear.app`, `app.asana.com`, `trello.com`, `todoist.com`, `app.clickup.com` and the like | Same | That tool |
 | `.github/ISSUE_TEMPLATE/`, open issues on the remote | The repo and its `git remote` | GitHub Issues |
+| `codegraph.config.json`, a `codegraph/` folder | The repo root | Docs `codegraph`. Wins over the row below |
 | `CONTEXT.md`, `docs/adr/` | The repo root | Docs `repo` |
 
 One clean signal is enough to try that backend. Signals that disagree mean ask (step 4).
@@ -169,12 +178,12 @@ Due: 2026-09-01
 
 ## Docs: where they go
 
-| Thing | Docs `repo` | Docs `notion` (see [NOTION.md](./backends/NOTION.md)) |
-| --- | --- | --- |
-| **The glossary** | `CONTEXT.md`, or the one `CONTEXT-MAP.md` points to | A `Spec` page named `Glossary` |
-| **ADRs** | `docs/adr/0001-slug.md` | `Decision` pages |
-| **Research write-ups** | Wherever the repo keeps them, often `docs/research/` | `Research` pages |
-| **Plans and other specs** | `docs/` | `Plan` and `Spec` pages |
+| Thing | Docs `repo` | Docs `codegraph` | Docs `notion` (see [NOTION.md](./backends/NOTION.md)) |
+| --- | --- | --- | --- |
+| **The glossary** | `CONTEXT.md`, or the one `CONTEXT-MAP.md` points to | `codegraph/terms/`, one term to a file, written with `codegraph-app:terms` | A `Spec` page named `Glossary` |
+| **ADRs** | `docs/adr/0001-slug.md` | `codegraph/adr/0001-slug.md`, written with `codegraph-app:decide` | `Decision` pages |
+| **Research write-ups** | Wherever the repo keeps them, often `docs/research/` | Same as `repo` | `Research` pages |
+| **Plans and other specs** | `docs/` | Same as `repo` | `Plan` and `Spec` pages |
 
 Docs in another tool (Confluence, Google Docs and so on) are mapped the same way as tickets:
 see [OTHER.md](./backends/OTHER.md).
@@ -192,6 +201,10 @@ skill reads back from disk, such as design snapshots in `docs/design/`.
 - Read the outside copy first. Where both cover a topic, it wins.
 - If it has none yet, read the repo copy, say the docs haven't moved, and offer to move them.
 - Never add to the repo copy.
+
+**A codegraph repo that still has `CONTEXT.md` or `docs/adr/`** hasn't finished its setup, which
+moves them into `codegraph/`. Read both, say so, and offer `codegraph-app:setup`. Never add to the
+old copy.
 
 ## Working notes
 

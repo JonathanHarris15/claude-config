@@ -4,6 +4,7 @@ ADRs use sequential numbering. Where they go depends on the project's **Docs** s
 [the tracker skill](../tracker/SKILL.md)):
 
 - **`repo`:** `docs/adr/0001-slug.md`, `0002-slug.md`, etc. Create the directory only when the first ADR is needed.
+- **`codegraph`:** not this file. `codegraph/adr/`, written by the `codegraph-app:decide` skill in codegraph's own template.
 - **Anything else:** one page per ADR, titled `0001 — Short title`, where the backend file says. On Notion that is a `Decision` page.
 
 ## Template

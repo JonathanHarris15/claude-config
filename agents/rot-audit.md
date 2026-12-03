@@ -86,7 +86,7 @@ deliberate choice you don't see the reason for.
   why it stops there.
 
 Search for that evidence before you grade. Grep for the name in docs, ADRs,
-`CONTEXT.md`, TODOs, and ticket keys. A finding graded High without that search
+`CONTEXT.md` (or `codegraph/terms/` and `codegraph/adr/`), TODOs, and ticket keys. A finding graded High without that search
 is a guess.
 
 ## Report

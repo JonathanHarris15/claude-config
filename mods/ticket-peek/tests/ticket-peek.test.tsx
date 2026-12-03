@@ -34,19 +34,6 @@ const reply = (text: string) =>
     props: { text, isFirstOfReply: true },
   }) as const
 
-const BAND = {
-  plugin: 'ticket-peek',
-  component: 'AbovePrompt',
-  props: {
-    hasSurvey: false,
-    isCollapsed: false,
-    isWorking: false,
-    maxRows: 20,
-    bodyColumns: 100,
-    scroll: { offset: 0, bodyRows: 19 },
-    view: {},
-  },
-} as const
 
 const ok = (body: unknown) => ({ value: { content: [{ type: 'text', text: JSON.stringify(body) }], isError: false } })
 const refused = (text: string) => ({ value: { content: [{ type: 'text', text }], isError: true } })
@@ -85,68 +72,99 @@ function boxes(tree: unknown) {
   return out
 }
 
-test('a key in a reply links to its ticket, and its card fills in the band', async ($, on) => {
+/** Every Text in a drawn tree, with its props and hover. */
+function texts(tree: unknown) {
+  const out: Record<string, any>[] = []
+  const walk = (n: unknown) => {
+    if (Array.isArray(n)) return n.forEach(walk)
+    if (!n || typeof n !== 'object') return
+    const node = n as { type?: string; props?: Record<string, any>; hover?: Record<string, any>; children?: unknown }
+    if (node.type === 'Text') out.push({ ...node.props, hover: node.hover })
+    walk(node.children ?? node.props?.children)
+  }
+  walk(tree)
+  return out
+}
+
+const cardsIn = async (ui: { drawn(): Promise<unknown> }) => boxes(await ui.drawn()).filter(b => b.hover?.display === 'flex')
+
+test('a key in a reply links to its ticket, and its card fills in beside it', async ($, on) => {
   const clock = mock.clock(on)
   await start($, on, byQuery)
 
   for (const surface of ['terminal', 'desktop'] as const) {
     const ui = await $.ui.mount({ ...reply('Next up is **WARD-48**, then the rest.'), surface })
-    expect((await ui.find({ type: 'Text', text: /WARD-48/ }))?.text).toContain('WARD-48')
+    if (surface === 'terminal') expect(await ui.find({ type: 'Text', text: /Loading from Notion/ })).toBeDefined()
     await clock.advance(1000)
-    const band = await $.ui.mount({ ...BAND, surface })
-    expect((await band.find({ type: 'Text', text: /WARD-48 ·/ }))?.text).toContain('Backend repo')
-    expect((await band.find({ type: 'Text', text: /groundwork/ }))?.text).toContain('groundwork every backend')
-    expect(await band.find({ type: 'Text', text: /Done · Chore/ })).toBeDefined()
-    await band.unmount()
+    expect((await ui.find({ type: 'Text', text: /WARD-48 ·/ }))?.text).toContain('Backend repo')
+    expect((await ui.find({ type: 'Text', text: /groundwork/ }))?.text).toContain('groundwork every backend')
+    expect(await ui.find({ type: 'Text', text: /Done · Chore/ })).toBeDefined()
     await ui.unmount()
   }
 })
 
-test('a card stays hidden until a key in its hover group is hovered', async ($, on) => {
+test('a card floats, solid, under its key and opens only while the key is hovered', async ($, on) => {
   const clock = mock.clock(on)
   await start($, on, byQuery)
 
   const ui = await $.ui.mount({ ...reply('See WARD-48.'), surface: 'desktop' })
   await clock.advance(1000)
-  const band = await $.ui.mount({ ...BAND, surface: 'desktop' })
-  const cards = boxes(await band.drawn()).filter(b => b.hover?.display === 'flex')
+  const cards = await cardsIn(ui)
   expect(cards).toHaveLength(1)
-  expect(cards[0]?.display).toBe('none')
-  expect(cards[0]?.hover?.scope).toBe('tp:WARD-48')
-  // Nothing floats in the reply any more: no card can cover or be clipped there.
-  expect(boxes(await ui.drawn()).filter(b => b.position === 'absolute')).toHaveLength(0)
-  await band.unmount()
+  const card = cards[0]!
+  expect(card.display).toBe('none')
+  // Out of the flow, so opening it moves nothing; opening downward, so never over its key.
+  expect(card.position).toBe('absolute')
+  expect(card.top).toBe(0)
+  expect(card.bottom).toBeUndefined()
+  expect(card.backgroundColor).toBe('inverseText')
+  const key = texts(await ui.drawn()).find(t => t.hover?.scope)
+  expect(key?.hover?.scope).toBe(card.hover?.scope)
   await ui.unmount()
 })
 
-test('with no ticket seen, the band row is left to the engine', async ($, on) => {
-  mock.clock(on)
-  on('ui.render', ($, e) => {
-    const { Text } = $.ui.resolve(e)
-    return <Text>engine</Text>
-  })
+test('a short reply keeps room under its last key, so the card is never cut off', async ($, on) => {
+  const clock = mock.clock(on)
   await start($, on, byQuery)
-  const band = await $.ui.mount({ ...BAND, surface: 'desktop' })
-  expect((await band.find({ type: 'Text' }))?.text).toBe('engine')
-  await band.unmount()
+
+  const short = await $.ui.mount({ ...reply('See WARD-48.'), surface: 'desktop' })
+  await clock.advance(1000)
+  const pad = boxes(await short.drawn()).find(b => typeof b.height === 'number' && b.height > 0)
+  expect(pad?.height).toBeGreaterThanOrEqual(5)
+  await short.unmount()
+
+  const long = await $.ui.mount({ ...reply(['See WARD-48.', '', ...Array.from({ length: 12 }, (_, i) => `- point ${i}`)].join('\n')), surface: 'desktop' })
+  expect(boxes(await long.drawn()).find(b => typeof b.height === 'number' && b.height > 0)).toBeUndefined()
+  await long.unmount()
 })
 
-test("the band row goes under the other mods' rows", async ($, on) => {
-  let handed: string[] = []
-  on('ui.render', { component: 'AbovePromptList' }, ($, e) => {
-    handed = e.props.rows.map(r => r.plugin)
-    const { Box } = $.ui.resolve(e)
-    return <Box />
-  })
-  const rows = ['ticket-peek', 'commit-tree', 'config-map'].map(plugin => ({ plugin, tree: { type: 'Box', props: {} } }))
-  const list = await $.ui.mount({
-    plugin: 'ticket-peek',
-    component: 'AbovePromptList',
-    surface: 'desktop',
-    props: { ...BAND.props, rows },
-  } as any)
-  expect(handed).toEqual(['commit-tree', 'config-map', 'ticket-peek'])
-  await list.unmount()
+test('a card is drawn after everything below its line, so nothing shows through it', async ($, on) => {
+  mock.clock(on)
+  await start($, on, byQuery)
+  const ui = await $.ui.mount({ ...reply('See WARD-48.\n\n- a list\n- under it\n\n| A | B |\n| - | - |\n| x | y |'), surface: 'desktop' })
+  const order: string[] = []
+  const walk = (n: unknown) => {
+    if (Array.isArray(n)) return n.forEach(walk)
+    if (!n || typeof n !== 'object') return
+    const node = n as { type?: string; props?: Record<string, any>; hover?: Record<string, any>; children?: unknown }
+    if (node.type === 'Markdown') order.push('md')
+    if (node.type === 'Box' && node.hover?.display === 'flex') order.push('card')
+    walk(node.children ?? node.props?.children)
+  }
+  walk(await ui.drawn())
+  // The list, then the table, then the card that floats over them.
+  expect(order).toEqual(['md', 'md', 'card'])
+  await ui.unmount()
+})
+
+test('the same key twice gets two cards, each lit by its own key', async ($, on) => {
+  mock.clock(on)
+  await start($, on, byQuery)
+  const ui = await $.ui.mount({ ...reply('WARD-48 first.\n\nThen WARD-48 again.'), surface: 'desktop' })
+  const scopes = (await cardsIn(ui)).map(c => c.hover?.scope)
+  expect(scopes).toHaveLength(2)
+  expect(new Set(scopes).size).toBe(2)
+  await ui.unmount()
 })
 
 test('a table keeps its markdown and gets a chip row underneath', async ($, on) => {
@@ -200,13 +218,11 @@ test('Notion tickets come from one read of a saved view, not a capped query per 
   const ui = await $.ui.mount({ ...reply('See WARD-48 and WARD-42.'), surface: 'desktop' })
   await clock.advance(1000)
   await clock.advance(1000)
-  const band = await $.ui.mount({ ...BAND, surface: 'desktop' })
-  expect((await band.find({ type: 'Text', text: /WARD-42 ·/ }))?.text).toContain('[prototype] Tagging model')
-  expect(await band.find({ type: 'Text', text: /groundwork/ })).toBeDefined()
+    expect((await ui.find({ type: 'Text', text: /WARD-42 ·/ }))?.text).toContain('[prototype] Tagging model')
+  expect(await ui.find({ type: 'Text', text: /groundwork/ })).toBeDefined()
   expect(calls.filter(c => c === 'view')).toHaveLength(1)
   expect(calls).not.toContain('rows')
-  await band.unmount()
-  await ui.unmount()
+    await ui.unmount()
 })
 
 test('the ID filter uses the schema name, and a refusal reads as a sentence', async ($, on) => {
@@ -225,14 +241,12 @@ test('the ID filter uses the schema name, and a refusal reads as a sentence', as
   const ui = await $.ui.mount({ ...reply('See WARD-48 and WARD-99.'), surface: 'desktop' })
   await clock.advance(1000)
   await clock.advance(1000)
-  const band = await $.ui.mount({ ...BAND, surface: 'desktop' })
-  expect(tried[0]).toBe('userDefined:ID')
-  expect((await band.find({ type: 'Text', text: /groundwork/ }))?.text).toContain('groundwork')
-  const err = (await band.find({ type: 'Text', text: /refused the lookup/ }))?.text ?? ''
+    expect(tried[0]).toBe('userDefined:ID')
+  expect((await ui.find({ type: 'Text', text: /groundwork/ }))?.text).toContain('groundwork')
+  const err = (await ui.find({ type: 'Text', text: /refused the lookup/ }))?.text ?? ''
   expect(err).toContain('Cannot apply the filter on')
   expect(err).not.toContain('APIResponseError')
-  await band.unmount()
-  await ui.unmount()
+    await ui.unmount()
 })
 
 test('a rate-limited lookup keeps loading and goes again, not an error', async ($, on) => {
@@ -246,14 +260,12 @@ test('a rate-limited lookup keeps loading and goes again, not an error', async (
 
   const ui = await $.ui.mount({ ...reply('Next is WARD-48.'), surface: 'desktop' })
   await clock.advance(1000)
-  const band = await $.ui.mount({ ...BAND, surface: 'desktop' })
-  expect(await band.find({ type: 'Text', text: /Loading from Notion/ })).toBeDefined()
-  expect(await band.find({ type: 'Text', text: /refused/ })).toBeUndefined()
+  expect(await ui.find({ type: 'Text', text: /Loading from Notion/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /refused/ })).toBeUndefined()
   limited = false
   await clock.advance(2000)
-  expect(await band.find({ type: 'Text', text: /groundwork/ })).toBeUndefined()
+  expect(await ui.find({ type: 'Text', text: /groundwork/ })).toBeUndefined()
   await clock.advance(4000)
-  expect((await band.find({ type: 'Text', text: /groundwork/ }))?.text).toContain('groundwork')
-  await band.unmount()
-  await ui.unmount()
+  expect((await ui.find({ type: 'Text', text: /groundwork/ }))?.text).toContain('groundwork')
+    await ui.unmount()
 })
