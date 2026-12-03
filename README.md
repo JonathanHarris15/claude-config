@@ -167,22 +167,22 @@ seconds. `/commit-tree` opens it too. Same layout as above, tested with
 
 **`ticket-peek`** changes how Claude's replies draw: a ticket key (`WARD-48`,
 `METH-58`, or the sub-task form `METH-56(325)`) becomes a link to the ticket,
-and hovering it shows that ticket's card in the band above the prompt: title,
-status, type, priority, where it sits (its epic, or the card a sub-task is
-inside) and the first paragraph of the ticket. The card sits in the band, not
-beside the key, because a card floating in the transcript showed text through
-it, got clipped at its message's edge, or pushed the text apart. Its row goes
-under the other mods' rows, so it never covers their buttons. It learns which
-prefixes are tickets from each project's `tracker-config` or `jira-config`
-block in its `CLAUDE.md` (the session's folder, its sibling folders and
-`~/dev/*`) and remembers them, so it works from any folder. It fetches through
-the session's own Notion and Jira connections, found by the tool they offer,
-not by name. A Notion ticket table is read whole through a saved view, which
-Notion's free plan doesn't count against its hourly query allowance (one
-query per key used that allowance up, Claude's own Notion work included), and
-kept for five minutes. Lookups go two at a time; a rate-limited one waits and
-tries again. Keys inside a table become links, with hoverable keys in a
-"Tickets:" row under the table. Tested with `claude plugin test mods/ticket-peek`.
+and hovering it floats that ticket's card just under the key: title, status,
+type, priority, where it sits (its epic, or the card a sub-task is inside) and
+the first paragraph of the ticket. The card leaves the text where it is, is
+drawn after everything below it so nothing shows through, and a reply too short
+to hold it keeps a few blank rows at its end so it never gets cut off. It
+learns which prefixes are tickets from each project's `tracker-config` or
+`jira-config` block in its `CLAUDE.md` (the session's folder, its sibling
+folders and `~/dev/*`) and remembers them, so it works from any folder. It
+fetches through the session's own Notion and Jira connections, found by the
+tool they offer, not by name. A Notion ticket table is read whole through a
+saved view, which Notion's free plan doesn't count against its hourly query
+allowance (one query per key used that allowance up, Claude's own Notion work
+included), and kept for five minutes. Lookups go two at a time; a rate-limited
+one waits and tries again. Keys inside a table become links, with hoverable
+keys in a "Tickets:" row under the table. Tested with `claude plugin test
+mods/ticket-peek`.
 
 **`codegraph`** draws nothing: it is an MCP server carried as a mod, since a
 plugin's `.mcp.json` is the one way an MCP server syncs through this repo.

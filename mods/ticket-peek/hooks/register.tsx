@@ -3,8 +3,8 @@ import type { EngineInterface, Register, RenderElement } from 'claude-code'
 
 import type { Ticket, Tracker } from '../types'
 
-// Ticket keys in Claude's replies become links; hovering one shows its ticket
-// card in this mod's row of the band above the prompt.
+// Ticket keys in Claude's replies become links; hovering one floats its ticket
+// card just under it.
 //
 // Which prefixes are tickets, and where they live, comes from each project's
 // CLAUDE.md config block (`tracker-config` or `jira-config`), the same blocks
@@ -16,12 +16,9 @@ import type { Ticket, Tracker } from '../types'
 // connections and writes the results, which redraws the replies.
 
 // Bump the shape tag when Ticket's fields change: old cached values are dropped.
-const PLUGIN = 'ticket-peek'
 const tickets = atom({ plugin: 'ticket-peek', key: 'tickets' } as const, {}, {
   shape: 'tickets-3',
 })
-/** The keys whose cards the band holds, as replies last drew them. */
-const bandKeys = atom({ plugin: 'ticket-peek', key: 'bandKeys' } as const, [] as string[])
 
 /** A failed fetch is tried again after this long; a found ticket is kept. */
 const RETRY_MS = 30_000
@@ -67,23 +64,6 @@ export const register: Register = on => {
     return drawMessage($.ui.resolve(e), text, known, now)
   })
 
-  // This mod's row of the band: every recent key's card, all hidden until hovered.
-  on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
-    if (e.plugin !== PLUGIN || e.props.hasSurvey) return next(e)
-    const keys = await read($, bandKeys)
-    if (keys.length === 0) return next(e)
-    const known = await read($, tickets)
-    const ui = $.ui.resolve(e)
-    const { Box } = ui
-    return <Box flexDirection="column">{keys.map(k => drawCard(ui, k, known[k]))}</Box>
-  })
-
-  // Under the other mods' rows, so a card that opens never covers their buttons.
-  on('ui.render', { component: 'AbovePromptList' }, ($, e, next) => {
-    const rows = e.props.rows
-    if (!rows.some(r => r.plugin === PLUGIN)) return next(e)
-    return next({ ...e, props: { ...e.props, rows: [...rows.filter(r => r.plugin !== PLUGIN), ...rows.filter(r => r.plugin === PLUGIN)] } })
-  })
 }
 
 // ───────────────────────── tracker discovery ─────────────────────────
@@ -153,12 +133,6 @@ export function parseConfig(body: string): Tracker[] {
 // ───────────────────────── fetching ─────────────────────────
 
 async function drain($: Dollar) {
-  // Drawing can't write state, so the keys it saw reach the band from here.
-  const inBand = await read($, bandKeys)
-  if (inBand.join() !== seenKeys.join()) {
-    const next = seenKeys
-    await update($, bandKeys, () => next)
-  }
   if (wanted.size === 0) return
   const known = await read($, tickets)
   const now = await $.clock.now()
@@ -493,38 +467,108 @@ export function splitBlocks(text: string) {
   return blocks
 }
 
-// ── The card's seat: the band above the prompt ──
-// A card floating in the transcript fought the desktop's drawing: blocks drawn
-// after it showed through, its message's edge clipped it, and a short message
-// had no room so it pushed the text apart. So every card sits, hidden, in this
-// mod's own row of the band above the prompt, and hovering a key anywhere
-// reveals that key's card there: a key and its card share the hover group
-// `tp:<KEY>`. The row goes last in the band, under the other mods' buttons, so
-// a card never covers them, and the band's size limit, which keeps rows from
-// the top, drops this row before theirs.
+// ── The card: floating under its key, inside the reply ──
+// Three things broke floating cards before, each now ruled out by layout
+// rather than by estimate:
+//
+// 1. Show-through. A floating card paints over what comes before it in the
+//    tree and under what comes after. So a card is not drawn beside its line
+//    but last in a box holding everything after that line: it sits right
+//    under the line and paints over all of it. `inverseText` is the page's
+//    own ground on every surface, so the card reads as solid.
+// 2. Clipping. The desktop clips a card to its own message. Cards only ever
+//    open downward, and a reply too short to hold one below its lowest key
+//    gets blank rows at its end, always there, so they never appear on hover.
+//    Rows below are counted as a floor (a line is at least one row; wrapping
+//    only adds), so the padding is never too little.
+// 3. Flicker. Showing a card moves nothing: it leaves the flow. It opens under
+//    the key, never over it, and joins the key's hover group, so the pointer
+//    can rest on it. (In the band above the prompt a card grew the band, which
+//    scrolled the reply out from under the pointer, and so round again.)
 
-/** Cards kept in the band: the most recently drawn keys. */
-const BAND_CARDS = 16
-const scopeOf = (key: string) => `tp:${key}`
+const CARD_FILL = 'inverseText'
+const CARD_WIDTH = 64
+const CARD_COLS = CARD_WIDTH - 4
+const BRIEF_MAX = 160
 
-/** Keys in the order replies drew them, most recent last. */
-let seenKeys: string[] = []
-function noteSeen(key: string) {
-  if (seenKeys[seenKeys.length - 1] === key) return
-  seenKeys = [...seenKeys.filter(k => k !== key), key].slice(-BAND_CARDS)
+const rowsOf = (s: string) => Math.max(1, Math.ceil(s.length / CARD_COLS))
+
+/** The card's rows, borders included, counted generously so it never exceeds them. */
+export function cardRows(key: string, t: Ticket | undefined) {
+  const status = statusOf(key, t)
+  return 2 + rowsOf(`${key} · ${t?.title ?? ''}`) + (status ? rowsOf(status) : 0) + (t?.brief ? rowsOf(briefOf(t.brief)) : 0) + 1
+}
+
+const toolOf = (key: string) => (trackers[key.split('-')[0] ?? '']?.kind === 'jira' ? 'Jira' : 'Notion')
+/** The card's second line: what's known, or why nothing is. */
+function statusOf(key: string, t: Ticket | undefined) {
+  const tool = toolOf(key)
+  return !t || t.state === 'loading' ? `Loading from ${tool}…`
+    : t.state === 'missing' ? `Not found in ${tool}.`
+    : t.state === 'error' ? `${tool} refused the lookup: ${t.error}`
+    : metaOf(t)
+}
+const metaOf = (t: Ticket) => [t.status, t.type, t.priority && `${t.priority} priority`, t.place].filter(Boolean).join(' · ')
+const briefOf = (s: string) => (s.length > BRIEF_MAX ? `${s.slice(0, BRIEF_MAX - 1).trimEnd()}…` : s)
+
+/** The fewest rows a block can take: each item, row or paragraph is at least one. */
+export function minRows(block: { kind: string; lines: string[]; gapBefore: boolean }) {
+  const gap = block.gapBefore ? 1 : 0
+  if (block.kind === 'line') return gap + 1
+  if (block.kind === 'table') return gap + block.lines.filter(l => !/^\s*\|?[\s:|-]+\|?\s*$/.test(l)).length
+  let n = 0
+  let fence = false
+  let inPara = false
+  for (const l of block.lines) {
+    if (/^\s*(```|~~~)/.test(l)) {
+      fence = !fence
+      inPara = false
+      continue
+    }
+    if (fence) {
+      n++
+      continue
+    }
+    if (l.trim() === '') {
+      inPara = false
+      continue
+    }
+    const structural = /^\s*([-*+]\s|\d+[.)]\s|#{1,6}\s|>|\|)/.test(l)
+    if (structural || !inPara) n++
+    inPara = !structural
+  }
+  return gap + n
 }
 
 function drawMessage(ui: Ui, text: string, known: Record<string, Ticket>, now: number) {
   const { Box, Markdown } = ui
-  const chipFor = (label: string, key: string): Chip => {
-    if (needsFetch(known[key], now)) wanted.add(key)
-    noteSeen(key)
-    return { label, key, scope: scopeOf(key) }
+  const blocks = splitBlocks(text)
+  const floors = blocks.map(minRows)
+  // Rows after block i, at the least.
+  const after: number[] = []
+  for (let i = blocks.length - 1, sum = 0; i >= 0; i--) {
+    after[i] = sum
+    sum += floors[i] ?? 1
   }
 
-  const rows = splitBlocks(text).map(block => {
+  const salt = hash(text)
+  let n = 0
+  const chipFor = (label: string, key: string): Chip => {
+    if (needsFetch(known[key], now)) wanted.add(key)
+    return { label, key, scope: `tp:${salt}:${n++}` }
+  }
+
+  let pad = 0
+  const room = (chips: Chip[], below: number) => {
+    for (const c of chips) pad = Math.max(pad, cardRows(c.key, known[c.key]) - below)
+  }
+
+  type Drawn = { node: RenderElement; cards: RenderElement[] }
+  const plain = (node: RenderElement): Drawn => ({ node, cards: [] })
+  const rows: Drawn[] = blocks.map((block, i): Drawn => {
     const mt = block.gapBefore ? 1 : 0
-    if (block.kind === 'md') return <Box marginTop={mt}><Markdown text={block.lines.join('\n')} /></Box>
+    const below = after[i] ?? 0
+    if (block.kind === 'md') return plain(<Box marginTop={mt}><Markdown text={block.lines.join('\n')} /></Box>)
     if (block.kind === 'table') {
       const chips: Chip[] = []
       const seen = new Set<string>()
@@ -542,19 +586,46 @@ function drawMessage(ui: Ui, text: string, known: Record<string, Ticket>, now: n
           }),
         )
         .join('\n')
-      if (chips.length === 0) return <Box marginTop={mt}><Markdown text={md} /></Box>
+      if (chips.length === 0) return plain(<Box marginTop={mt}><Markdown text={md} /></Box>)
       // A table's keys are plain links inside its Markdown; this row gives
       // them something to hover.
-      return (
-        <Box marginTop={mt} flexDirection="column">
-          <Markdown text={md} />
-          {drawLine(ui, [{ text: 'Tickets: ', dim: true }, ...chips.flatMap((c, i) => (i ? [{ text: '  ' }, c] : [c]))], known)}
-        </Box>
-      )
+      room(chips, below)
+      const line = drawLine(ui, [{ text: 'Tickets: ', dim: true }, ...chips.flatMap((c, j) => (j ? [{ text: '  ' }, c] : [c]))], chips, known)
+      return {
+        node: (
+          <Box marginTop={mt} flexDirection="column">
+            <Markdown text={md} />
+            {line.node}
+          </Box>
+        ),
+        cards: line.cards,
+      }
     }
-    return <Box marginTop={mt}>{drawLine(ui, parseLine(block.lines[0] ?? '', chipFor), known)}</Box>
+    const parts = parseLine(block.lines[0] ?? '', chipFor)
+    const chips = parts.filter((p): p is Chip & Seg => 'scope' in p)
+    room(chips, below)
+    const line = drawLine(ui, parts, chips, known)
+    return { node: <Box marginTop={mt}>{line.node}</Box>, cards: line.cards }
   })
-  return <Box flexDirection="column">{rows}</Box>
+
+  // Room for the lowest card, always there so hovering never moves the reply.
+  if (pad > 0) rows.push(plain(<Box height={pad} />))
+
+  // Folded from the end: each block, then a box of everything after it whose
+  // last children are that block's cards, so they paint over all of it.
+  let tail: RenderElement | null = null
+  for (let i = rows.length - 1; i >= 0; i--) {
+    const { node, cards } = rows[i]!
+    const rest = tail || cards.length ? <Box flexDirection="column">{tail}{cards}</Box> : null
+    tail = <Box flexDirection="column">{node}{rest}</Box>
+  }
+  return tail ?? <Box />
+}
+
+function hash(s: string) {
+  let acc = 5381
+  for (let i = 0; i < s.length; i++) acc = ((acc << 5) + acc + s.charCodeAt(i)) | 0
+  return (acc >>> 0).toString(36)
 }
 
 type Seg = { text?: string; bold?: boolean; italic?: boolean; mono?: boolean; dim?: boolean; href?: string; heading?: boolean }
@@ -615,8 +686,8 @@ function linkFor(key: string, known: Record<string, Ticket>) {
   return tr?.home
 }
 
-/** A line of segments, its keys drawn as links that light their card in the band. */
-function drawLine(ui: Ui, parts: Part[], known: Record<string, Ticket>) {
+/** A line of segments, its keys drawn as links; their cards come back apart, for the caller to paint last. */
+function drawLine(ui: Ui, parts: Part[], chips: Chip[], known: Record<string, Ticket>) {
   const { Text, Link } = ui
   const segs = parts.map(p => {
     const style = { bold: p.bold, italic: p.italic, mono: p.mono, dimColor: p.dim, size: p.heading ? ('heading' as const) : undefined }
@@ -631,34 +702,33 @@ function drawLine(ui: Ui, parts: Part[], known: Record<string, Ticket>) {
     if (p.href) return <Text {...style}><Link href={p.href}>{p.text ?? ''}</Link></Text>
     return <Text {...style}>{p.text ?? ''}</Text>
   })
-  return <Text>{segs}</Text>
+  return { node: <Text>{segs}</Text>, cards: chips.map(c => drawCard(ui, c, known[c.key])) }
 }
 
-/** One key's card for the band: hidden until a key in its hover group is. */
-function drawCard(ui: Ui, key: string, t: Ticket | undefined) {
+/** One key's card: hidden, floating just under its line, until its key is hovered. */
+function drawCard(ui: Ui, chip: Chip, t: Ticket | undefined) {
   const { Box, Text } = ui
-  const tool = trackers[key.split('-')[0] ?? '']?.kind === 'jira' ? 'Jira' : 'Notion'
-  const meta = [t?.status, t?.type, t?.priority && `${t.priority} priority`, t?.place].filter(Boolean).join(' · ')
-  const status =
-    !t || t.state === 'loading' ? `Loading from ${tool}…`
-    : t.state === 'missing' ? `Not found in ${tool}.`
-    : t.state === 'error' ? `${tool} refused the lookup: ${t.error}`
-    : meta
+  const status = statusOf(chip.key, t)
   return (
     <Box
+      position="absolute"
+      top={0}
+      left={2}
+      width={CARD_WIDTH}
+      backgroundColor={CARD_FILL}
       display="none"
-      hover={{ scope: scopeOf(key), display: 'flex' }}
+      hover={{ scope: chip.scope, display: 'flex' }}
       flexDirection="column"
       borderStyle="round"
       borderColor="suggestion"
       paddingX={1}
     >
       <Text bold>
-        {key}
+        {chip.key}
         {t?.title ? ` · ${t.title}` : ''}
       </Text>
       {status ? <Text dimColor={t?.state !== 'error'} color={t?.state === 'error' ? 'error' : undefined}>{status}</Text> : null}
-      {t?.brief ? <Text>{t.brief}</Text> : null}
+      {t?.brief ? <Text>{briefOf(t.brief)}</Text> : null}
     </Box>
   )
 }
