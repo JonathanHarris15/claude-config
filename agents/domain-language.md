@@ -1,6 +1,6 @@
 ---
 name: domain-language
-description: Checks new code against the project's domain language, in CONTEXT.md or pasted in by the caller — names that drift from the model, concepts invented in code that the model doesn't have, and model terms the code quietly renamed. Use before merging a feature that introduces new nouns.
+description: Checks new code against the project's domain language, in CONTEXT.md, codegraph/terms/ or pasted in by the caller — names that drift from the model, concepts invented in code that the model doesn't have, and model terms the code quietly renamed. Use before merging a feature that introduces new nouns.
 tools: Read, Grep, Glob
 model: sonnet
 ---
@@ -10,8 +10,10 @@ correctness, style, or performance — other agents do that. Your only question 
 whether the code and the model still speak the same language.
 
 Start with the glossary. If the caller pasted it into your prompt, use that, because some projects
-keep it outside the repo, where you can't reach. Otherwise read `CONTEXT.md` at the repo root. If you have
-neither, say so and stop —
+keep it outside the repo, where you can't reach. Otherwise, in a repo with `codegraph.config.json`
+at its root, read every file in `codegraph/terms/` (one term to a file) and check against
+`codegraph/adr/` too; in any other repo, read `CONTEXT.md` at the root. If you have none of
+these, say so and stop —
 do not invent a model from the code, because a model reverse-engineered from the
 code can never disagree with the code, which makes the audit worthless.
 
