@@ -462,7 +462,7 @@ function syncCollapse(){
 /* ---------- rendering ---------- */
 function renderHead(){
  const s=st.s;const box=$('#status');
- if(!s){$('#meta').innerHTML='&nbsp;';$('#summary').textContent='';box.innerHTML='';return}
+ if(!s){$('#meta').innerHTML='&nbsp;';box.innerHTML='';if(st.loaded){const n=st.sessions.filter(x=>x.status==='archived').length;$('#title').textContent='No active sessions';$('#summary').textContent=n?`${n} archived. Open Archived to see them.`:''}return}
  $('#meta').textContent=[s.kind==='ask'?'Questions':'Grilling',s.project,s.from,s.startedAt].filter(Boolean).join(' · ');
  $('#title').textContent=s.title||'Untitled session';
  $('#summary').innerHTML=rich(s.summary,Object.keys(st.terms));
@@ -483,7 +483,7 @@ function renderRail(){
  const s=st.s;if(!s){$('#rail').innerHTML='';return}
  const by={};for(const q of st.qs)(by[q.round]=by[q.round]||[]).push(q);
  const rs=Object.keys(by).map(Number).sort((a,b)=>b-a);
- let h='<div class="panel"><div class="rounds">'+rs.map(r=>`<div class="rg ${r===s.round&&s.status!=='done'?'now':'old'}"><p class="lbl rlabel">ROUND ${r}${r===s.round&&s.status!=='done'?' · NOW':''}</p><ul class="ql">${by[r].map(q=>`<li><button data-go="${e(q.id)}" title="Q${e(q.n)}: ${e(q.title)}"><b>${e(q.n)}</b><i class="st ${stState(q)}"></i><span>${e(q.title)}</span></button></li>`).join('')}</ul></div>`).join('')+'</div></div>';
+ let h='<div class="panel"><div class="rounds">'+rs.map(r=>`<div class="rg ${r===s.round&&s.status!=='done'&&s.status!=='archived'?'now':'old'}"><p class="lbl rlabel">ROUND ${r}${r===s.round&&s.status!=='done'&&s.status!=='archived'?' · NOW':''}</p><ul class="ql">${by[r].map(q=>`<li><button data-go="${e(q.id)}" title="Q${e(q.n)}: ${e(q.title)}"><b>${e(q.n)}</b><i class="st ${stState(q)}"></i><span>${e(q.title)}</span></button></li>`).join('')}</ul></div>`).join('')+'</div></div>';
  const w=arr(s.writes);
  if(w.length)h+='<div class="panel wbox"><p class="lbl">WRITTEN DOWN</p><ul class="writes">'+w.map(x=>`<li><b>${e(x.kind==='adr'?'Decision record':x.kind==='glossary'?'Glossary':'Note')}</b>${e(x.text)}</li>`).join('')+'</ul></div>';
  $('#rail').innerHTML=h;
@@ -597,10 +597,11 @@ function renderAll(){renderHead();renderRail();renderMain();renderGloss()}
 /* ---------- data ---------- */
 function pickDefault(){
  const h=decodeURIComponent(location.hash.slice(1));
- if(h&&st.sessions.some(s=>s.id===h))return h;
- if(st.sid&&st.sessions.some(s=>s.id===st.sid))return st.sid;
+ const ok=id=>st.sessions.some(s=>s.id===id&&(s.status!=='archived'||st.showArch));
+ if(h&&ok(h))return h;
+ if(st.sid&&ok(st.sid))return st.sid;
  const live=st.sessions.filter(s=>s.status!=='archived');
- return(live.find(s=>s.turn==='user'&&s.status!=='done')||live[0]||st.sessions[0])?.id||null;
+ return(live.find(s=>s.turn==='user'&&s.status!=='done')||live[0])?.id||null;
 }
 function subSessions(){
  const timer=setTimeout(()=>{if(!st.loaded){$('#title').textContent='Can\'t reach your sessions yet';$('#summary').textContent='Still trying. Check that you are signed in to claude.ai.'}},10000);
@@ -754,9 +755,9 @@ document.addEventListener('click',ev=>{
   if(st.micQ)d.stop().catch(()=>{});
   st.micQ=q;t.classList.add('on');d.start().catch(err=>{st.micQ=null;t.classList.remove('on');if(err?.code==='not_granted'){st.mic=null;renderMain()}});return}
  if(t.dataset.sid){if(t.dataset.sid!==st.sid&&ID.test(t.dataset.sid)){history.replaceState(null,'','#'+t.dataset.sid);choose(t.dataset.sid)}return}
- if(t.dataset.arch){const id=t.dataset.arch;st.db.doc('sessions/'+id).update({status:'archived'}).then(()=>{toast('Archived. Find it under Archived.');if(id===st.sid){const nx=st.sessions.find(x=>x.id!==id&&x.status!=='archived');if(nx){history.replaceState(null,'','#'+nx.id);choose(nx.id)}}},()=>toast('Could not archive.'));return}
+ if(t.dataset.arch){const id=t.dataset.arch;st.db.doc('sessions/'+id).update({status:'archived'}).then(()=>{toast('Archived. Find it under Archived.');if(id===st.sid&&!st.showArch){const nx=st.sessions.find(x=>x.id!==id&&x.status!=='archived');history.replaceState(null,'',nx?'#'+nx.id:location.pathname+location.search);choose(nx?nx.id:null)}},()=>toast('Could not archive.'));return}
  if(t.dataset.unarch){st.db.doc('sessions/'+t.dataset.unarch).update({status:'active'}).catch(()=>toast('Could not bring it back.'));return}
- if(t.id==='arch'){st.showArch=!st.showArch;renderTabs();return}
+ if(t.id==='arch'){st.showArch=!st.showArch;if(!st.showArch&&st.s?.status==='archived'){const w=pickDefault();history.replaceState(null,'',w?'#'+w:location.pathname+location.search);choose(w)}else renderTabs();return}
  if(t.id==='send'){send();return}
  if(t.id==='glb'){ev.stopPropagation();$('#gl').classList.toggle('open');return}
  if(t.id==='glx'){$('#gl').classList.remove('open');return}
