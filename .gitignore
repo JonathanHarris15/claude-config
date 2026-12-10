@@ -11,6 +11,10 @@
 !CLAUDE.md
 !settings.json
 
+# Setup script for Claude Code cloud environments: loads this repo into
+# ~/.claude when a cloud session starts.
+!cloud-setup.sh
+
 !skills/
 !skills/**
 !agents/
