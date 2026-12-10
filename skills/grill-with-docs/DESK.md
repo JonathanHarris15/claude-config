@@ -68,8 +68,15 @@ Give a question sketches when it is about how the app should look or behave and 
 easier seen than read. Sketch each choice the same way, so only the difference changes, and mark
 that difference with `hl: true` and a short `note`.
 
-A sketch is `{frame, blocks, caption}`, `frame` one of `phone`, `desktop`, `panel`. Blocks are
-plain data, drawn by the page; each is `{t: <type>, ...}`:
+A sketch is `{frame, caption}` plus its content, `frame` one of `phone`, `desktop`, `panel`. The
+content is either:
+
+- **`html`**: any HTML you write, with inline `<style>` and, if it helps, `<script>` (a tab that
+  switches, a toggle that works). It runs in a sealed frame: no network, no access to the desk or
+  its data, height fitted to its content. Its body starts on the system font with `Canvas` /
+  `CanvasText` colours, so `light-dark()` keeps it readable in both themes. Keep it self-contained
+  and under ~30 KB. Mark the difference yourself (a red outline and a short note).
+- **`blocks`**: the quick way for plain screens, drawn by the page, each `{t: <type>, ...}`:
 
 | `t` | fields |
 |---|---|
@@ -88,7 +95,8 @@ plain data, drawn by the page; each is `{t: <type>, ...}`:
 | `table` | `cols`, `rows` |
 | `modal` | `title`, `children`, a dialog over the screen |
 
-Any block also takes `hl` and `note`.
+Any block also takes `hl` and `note`. `desk/sample-session.json` has both kinds: Q2 uses blocks,
+Q3 uses HTML.
 
 ## When the desk is out of reach
 
