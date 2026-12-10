@@ -41,8 +41,22 @@ button{cursor:pointer}
 .appbar{background:var(--bar);color:var(--barink);display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px max(3vw,16px)}
 .brand{font-size:18px;margin-right:auto}
 .brand i{font-style:normal;color:#ff4258}
-.appbar select,.appbar .btn{background:#222;color:#fff;border-color:#3a3a3a}
-.appbar select{min-height:40px;border:1px solid #3a3a3a;border-radius:8px;padding:0 10px;max-width:min(60vw,440px)}
+.appbar .btn{background:#222;color:#fff;border-color:#3a3a3a}
+.appbar .btn.on{background:#fff;color:#111}
+/* session tabs: one per agent conversation, hanging off the app bar like browser tabs */
+.tabs{background:var(--bar);display:flex;gap:4px;padding:0 max(3vw,16px);overflow-x:auto;scrollbar-width:none}
+.tabw{flex:0 0 auto;display:flex;align-items:stretch;border-radius:10px 10px 0 0;background:#1f1f1f;color:#d8d8d8;width:250px}
+.tabw.on{background:var(--card);color:var(--ink);box-shadow:inset 0 3px 0 #e4002b}
+.tabw.arch{opacity:.55}
+.tab{all:unset;cursor:pointer;flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;padding:9px 2px 10px 14px}
+.tab:focus-visible,.tx:focus-visible{outline:3px solid #ff4258;outline-offset:-3px;border-radius:10px}
+.tp{grid-column:1;font-size:11px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tt{grid-column:1;font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb{grid-column:2;grid-row:1/3;align-self:center;font-size:12px;font-weight:800;border-radius:999px;padding:2px 9px;background:#3a3a3a;color:#e6e6e6;white-space:nowrap}
+.tabw.on .tb{background:var(--slip);color:var(--sub)}
+.tb.go,.tabw.on .tb.go{background:#e4002b;color:#fff}
+.tx{all:unset;cursor:pointer;width:34px;display:grid;place-items:center;opacity:.45;font-size:17px}
+.tx:hover{opacity:1}
 
 /* session header */
 .head{background:var(--card);border-bottom:1px solid var(--line);padding:22px max(3vw,16px) 20px}
@@ -282,7 +296,8 @@ code{background:var(--slip);padding:1px 5px;border-radius:4px;font-size:.92em}
  .head-in{grid-template-columns:minmax(0,1fr)}.status{align-items:flex-start}.status p{text-align:left}}
 @media (max-width:600px){.qtop{grid-template-columns:minmax(0,1fr);padding:18px 16px 14px}.num{text-align:left;font-size:40px}
  .slip,.outcome{padding-left:16px;padding-right:16px}.mini{grid-template-columns:40px minmax(0,1fr);padding:12px 16px}.mini .btn{grid-column:2;justify-self:start}
- .pv span{display:none}.appbar select{max-width:100%;flex:1 1 100%;order:3}
+ .pv span{display:none}.tabw{width:210px}
+ .appbar{flex-wrap:nowrap}.appbar .btn{padding:0 10px;font-size:13px;white-space:nowrap}
  .dots{display:none}.sheet{padding:14px}.cmp>div{flex-basis:86%}}
 </style>
 </head>
@@ -291,8 +306,9 @@ code{background:var(--slip);padding:1px 5px;border-radius:4px;font-size:.92em}
  <div class="brand wide">Grill <i>desk</i></div>
  <button class="btn" id="install" hidden>Install as app</button>
  <button class="btn" id="bell" hidden>Notify me</button>
- <select id="pick" aria-label="Session"><option>Loading…</option></select>
+ <button class="btn" id="arch" hidden>Archived</button>
 </header>
+<nav class="tabs" id="tabs" aria-label="Sessions"></nav>
 <section class="head">
  <div class="head-in">
   <div>
@@ -447,7 +463,7 @@ function syncCollapse(){
 function renderHead(){
  const s=st.s;const box=$('#status');
  if(!s){$('#meta').innerHTML='&nbsp;';$('#summary').textContent='';box.innerHTML='';return}
- $('#meta').textContent=[s.project,s.startedAt].filter(Boolean).join(' · ');
+ $('#meta').textContent=[s.kind==='ask'?'Questions':'Grilling',s.project,s.from,s.startedAt].filter(Boolean).join(' · ');
  $('#title').textContent=s.title||'Untitled session';
  $('#summary').innerHTML=rich(s.summary,Object.keys(st.terms));
  const n=cur().length;const left=cur().filter(q=>q.recommend?.option&&!isAns(st.ans[q.id])).length;
@@ -455,7 +471,7 @@ function renderHead(){
  if(s.status==='done'){pill='<span class="pill"><i></i>Finished</span>';line='Claude has what it needs.'}
  else if(s.status==='archived'){pill='<span class="pill"><i></i>Archived</span>';act='<button class="btn" data-act="unarchive">Bring back</button>'}
  else if(s.turn==='user'){pill=`<span class="pill go"><i></i>Your turn · Round ${e(s.round)}</span>`;line=`${n} question${n===1?'':'s'} to answer.`;if(left)act=`<button class="btn" data-act="picks">Use Claude's picks for the ${left} left</button>`}
- else if(s.sentRound===s.round&&(s.readRound||0)<s.round){pill='<span class="pill wait"><i></i>Sent</span>';line='Now tell Claude in your session that you\'ve answered.';act='<button class="btn" data-act="back">Take back to edit</button>'}
+ else if(s.sentRound===s.round&&(s.readRound||0)<s.round){pill='<span class="pill wait"><i></i>Sent</span>';line=s.wake==='comment'?'Claude was woken and will pick these up.':'Claude checks the desk every few minutes and will pick these up. To hurry it, tell it in its session.';act='<button class="btn" data-act="back">Take back to edit</button>'}
  else{pill=`<span class="pill wait"><i></i>Claude's turn</span>`;line=s.note?String(s.note):'Writing the next round…'}
  box.innerHTML=pill+(line?`<p>${e(line)}</p>`:'')+act;
 }
@@ -515,7 +531,7 @@ function renderPast(){
    return`<div class="pq" id="q-${e(q.id)}"><div class="n wide">${e(q.n)}</div><div><h4>${e(q.title)}</h4><p class="you">You: ${ansLine(q,a)||'no answer'}</p>${q.outcome?`<p>${inline(q.outcome,termRx(arr(q.terms)))}</p>`:''}</div></div>`}).join('')}</details>`}).join('');
 }
 function renderEmpty(){
- $('#main').innerHTML=`<div class="empty"><h2 class="wide">No grilling sessions yet</h2><p>This desk fills itself. Start one from any Claude Code session, on this computer, a cloud session or remote desktop:</p><ol><li>Run <code>/grill-with-docs</code> on a plan.</li><li>Claude posts each round of questions here, with the glossary words they use.</li><li>Pick an answer or write your own, press <b>Send answers</b>, then tell Claude.</li></ol></div>`;
+ $('#main').innerHTML=`<div class="empty"><h2 class="wide">No questions waiting</h2><p>This desk fills itself. Any Claude agent with the <code>desk</code> skill posts its questions here, each conversation in its own tab:</p><ol><li>Run <code>/grill-with-docs</code> on a plan, or let an agent ask you something while you're away.</li><li>Its questions appear here, with the glossary words they use.</li><li>Pick an answer or write your own and press <b>Send answers</b>. The agent picks them up within a few minutes.</li></ol></div>`;
 }
 function renderMain(){
  const s=st.s;if(!s){renderEmpty();return}
@@ -548,15 +564,33 @@ function renderCount(){
  $('#dots').innerHTML=qs.map(q=>`<i class="${isAns(st.ans[q.id])?'on':''}"></i>`).join('');
  const b=$('#send');b.disabled=!(editable()&&k>0);
  b.textContent=editable()&&k<n&&k>0?`Send ${k} of ${n}`:'Send answers';
- if(st.desk?.app?.dock)st.desk.app.dock.setBadge(editable()&&n-k>0?String(n-k):'').catch(()=>{});
+ renderTabs();
+ if(st.desk?.app?.dock){const tot=st.sessions.reduce((t,x)=>t+waiting(x),0);st.desk.app.dock.setBadge(tot?String(tot):'').catch(()=>{})}
  for(const q of qs){const c=document.querySelector(`.ql [data-go="${CSS.escape(q.id)}"] .st`);if(c)c.className='st '+stState(q);
   const d=document.querySelector(`[data-done="${CSS.escape(q.id)}"]`);if(d)d.disabled=!isAns(st.ans[q.id]);
   const t=document.querySelector(`#q-${CSS.escape(q.id)} .tag`);if(t&&editable()){const ok=isAns(st.ans[q.id]);t.className='tag '+(ok?'done':'need');t.textContent=ok?'Answered':'Needs your answer';t.closest('.q').classList.toggle('need',!ok)}}
 }
-function renderPicker(){
- const p=$('#pick');const act=st.sessions.filter(s=>s.status!=='archived'),old=st.sessions.filter(s=>s.status==='archived');
- const o=s=>`<option value="${e(s.id)}" ${s.id===st.sid?'selected':''}>${s.turn==='user'&&s.status!=='done'?'● ':''}${e(s.title||s.id)}${s.project?' — '+e(s.project):''}</option>`;
- p.innerHTML=st.sessions.length?act.map(o).join('')+(old.length?`<optgroup label="Archived">${old.map(o).join('')}</optgroup>`:''):'<option>No sessions</option>';
+/* questions waiting on the user in a session: live for the open one, from the session's own count for the rest */
+function waiting(x){
+ if(x.status==='done'||x.status==='archived'||x.turn!=='user')return 0;
+ if(x.id===st.sid&&st.ansLoaded)return cur().filter(q=>!isAns(st.ans[q.id])).length;
+ return Number.isFinite(x.asked)?x.asked:1;
+}
+function tabBadge(x){
+ if(x.status==='archived')return['','Archived'];
+ if(x.status==='done')return['','Done'];
+ if(x.turn==='user'){if(x.id!==st.sid&&!Number.isFinite(x.asked))return['go','Your turn'];const w=waiting(x);return w?['go',String(w)]:['','Ready to send']}
+ if(x.sentRound===x.round&&(x.readRound||0)<x.round)return['','Sent'];
+ return['','Claude'];
+}
+function renderTabs(){
+ const live=st.sessions.filter(x=>x.status!=='archived'),old=st.sessions.filter(x=>x.status==='archived');
+ const ab=$('#arch');ab.hidden=!old.length;ab.textContent=`Archived (${old.length})`;ab.classList.toggle('on',!!st.showArch);
+ const list=live.concat(st.showArch?old:[]);
+ const one=x=>{const[k,t]=tabBadge(x);const a=x.status==='archived';
+  return`<div class="tabw ${x.id===st.sid?'on':''} ${a?'arch':''}"><button class="tab" data-sid="${e(x.id)}" ${x.id===st.sid?'aria-current="page"':''}><span class="tp">${e([x.project,x.from].filter(Boolean).join(' · ')||(x.kind==='ask'?'Questions':'Grilling'))}</span><span class="tt">${e(x.title||x.id)}</span><span class="tb ${k}">${e(t)}</span></button><button class="tx" data-${a?'unarch':'arch'}="${e(x.id)}" aria-label="${a?'Bring back':'Archive'} ${e(x.title||x.id)}" title="${a?'Bring back':'Archive'}">${a?'↺':'×'}</button></div>`};
+ $('#tabs').innerHTML=list.map(one).join('');
+ const on=$('#tabs .tabw.on');if(on&&!st.tabScrolled){on.scrollIntoView({inline:'nearest',block:'nearest'});st.tabScrolled=true}
 }
 function renderAll(){renderHead();renderRail();renderMain();renderGloss()}
 
@@ -572,17 +606,20 @@ function subSessions(){
  const timer=setTimeout(()=>{if(!st.loaded){$('#title').textContent='Can\'t reach your sessions yet';$('#summary').textContent='Still trying. Check that you are signed in to claude.ai.'}},10000);
  st.db.collection('sessions').onSnapshot(snap=>{
   if(!snap.metadata.fromCache){clearTimeout(timer);st.loaded=true}
-  st.sessions=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.turn==='user'&&b.status!=='done')-(a.turn==='user'&&a.status!=='done')||String(b.startedAt||'').localeCompare(String(a.startedAt||'')));
+  const before=st.byId||null;
+  st.sessions=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>((a.status==='done')-(b.status==='done'))||String(b.startedAt||'').localeCompare(String(a.startedAt||''))||a.id.localeCompare(b.id));
+  st.byId=Object.fromEntries(st.sessions.map(x=>[x.id,x]));
+  if(before)notifyNew(before);
   const want=pickDefault();
   if(want!==st.sid)choose(want);
-  else{const prev=st.s;st.s=st.sessions.find(s=>s.id===st.sid)||null;notifyIfNew(prev);renderPicker();renderRail();if(!prev||prev.turn!==st.s?.turn||prev.round!==st.s?.round||prev.status!==st.s?.status||prev.result!==st.s?.result)renderMain();renderCount()}
-  if(!st.sessions.length&&!snap.metadata.fromCache){$('#title').textContent='Grill desk';$('#meta').innerHTML='&nbsp;';$('#summary').textContent='';$('#status').innerHTML='';renderPicker();renderEmpty();renderCount()}
+  else{const prev=st.s;st.s=st.sessions.find(s=>s.id===st.sid)||null;renderTabs();renderRail();if(!prev||prev.turn!==st.s?.turn||prev.round!==st.s?.round||prev.status!==st.s?.status||prev.result!==st.s?.result)renderMain();renderCount()}
+  if(!st.sessions.length&&!snap.metadata.fromCache){$('#title').textContent='Grill desk';$('#meta').innerHTML='&nbsp;';$('#summary').textContent='';$('#status').innerHTML='';renderTabs();renderEmpty();renderCount()}
  },err=>{clearTimeout(timer);$('#title').textContent='Sessions can\'t be loaded';$('#summary').textContent=err?.message||''});
 }
 function choose(sid){
  st.un.forEach(u=>u());st.un=[];
  st.sid=sid;st.s=st.sessions.find(s=>s.id===sid)||null;st.qs=[];st.terms={};st.ans={};st.dirty={};st.ansLoaded=false;st.colRound=null;st.col=new Set();st.open=new Set();
- renderPicker();
+ renderTabs();scrollTo({top:0});
  if(!sid||!ID.test(sid)){renderAll();renderCount();return}
  if(location.hash.slice(1)!==sid)history.replaceState(null,'','#'+sid);
  renderAll();
@@ -620,12 +657,26 @@ async function flush(qid){
 async function send(){
  const s=st.s;if(!editable())return;
  $('#send').disabled=true;
+ /* A cloud agent that armed a wake-up (wake: "comment") is woken by a comment sent to Claude.
+    It must start inside this click, so it runs alongside the saves rather than after them. */
+ const woke=s.wake==='comment'?wakeAgent(s):Promise.resolve(false);
  try{
   for(const q of cur())if(st.dirty[q.id]||st.saving[q.id])await flush(q.id);
   await st.db.doc('sessions/'+s.id).update({turn:'claude',sentRound:s.round,sentAt:Date.now()});
   st.open=new Set();scrollTo({top:0});
-  toast('Sent. Now tell Claude you\'ve answered.');
+  toast(await woke?'Sent, and Claude has been woken.':'Sent. Claude will pick them up.');
  }catch(err){toast('Could not send. Try again.');renderCount()}
+}
+async function wakeAgent(s){
+ try{
+  const c=await use('comments');if(!c||!c.sendToClaude)return false;
+  if(await c.canSendToClaude()!=='available')return false;
+  const text=`Answers sent on the grill desk for session ${s.id}, round ${s.round}.`;
+  if(s.wakeThread){try{await c.sendToClaude({threadId:s.wakeThread,text});return true}catch(err){if(err?.code!=='not_found')return false}}
+  const r=await c.sendToClaude({anchor:await c.anchorFor($('#status')),text});
+  st.db.doc('sessions/'+s.id).update({wakeThread:r.threadId}).catch(()=>{});
+  return true;
+ }catch(err){return false}
 }
 function goTo(id){
  const q=st.qs.find(x=>x.id===id);
@@ -670,10 +721,12 @@ async function setupDesk(){
   if(open||st0==='available'){b.hidden=false;b.textContent=open?'Open app':'Install as app';b.onclick=()=>d.install[open?'open':'request']().then(r=>{if(r!=='opened'&&r!=='cancelled')offer(r)},()=>{})}else b.hidden=true};
  offer(await d.install?.state().catch(()=>'unavailable'));
 }
-function notifyIfNew(prev){
- const s=st.s;if(!s||!prev)return;
- if(s.turn==='user'&&(prev.turn!=='user'||prev.round!==s.round)&&st.notify&&document.visibilityState!=='visible')
-  st.desk.notification.show({body:`Round ${s.round} is ready: ${s.title||''}`.slice(0,300)}).catch(()=>{});
+/* tell the user when any session turns to them, while the app is in the background */
+function notifyNew(before){
+ if(!st.notify)return;
+ for(const x of st.sessions){const p=before[x.id];
+  if(x.turn==='user'&&x.status!=='done'&&x.status!=='archived'&&(!p||p.turn!=='user'||p.round!==x.round)&&document.visibilityState!=='visible')
+   st.desk.notification.show({body:`${x.project?x.project+': ':''}${x.title||'New questions'} (round ${x.round})`.slice(0,300)}).catch(()=>{});}
 }
 async function setupMic(){
  const d=await use('dictation').catch(()=>null);if(!d)return;st.mic=d;
@@ -700,6 +753,10 @@ document.addEventListener('click',ev=>{
   if(st.micQ===q){d.stop().catch(()=>{});return}
   if(st.micQ)d.stop().catch(()=>{});
   st.micQ=q;t.classList.add('on');d.start().catch(err=>{st.micQ=null;t.classList.remove('on');if(err?.code==='not_granted'){st.mic=null;renderMain()}});return}
+ if(t.dataset.sid){if(t.dataset.sid!==st.sid&&ID.test(t.dataset.sid)){history.replaceState(null,'','#'+t.dataset.sid);choose(t.dataset.sid)}return}
+ if(t.dataset.arch){const id=t.dataset.arch;st.db.doc('sessions/'+id).update({status:'archived'}).then(()=>{toast('Archived. Find it under Archived.');if(id===st.sid){const nx=st.sessions.find(x=>x.id!==id&&x.status!=='archived');if(nx){history.replaceState(null,'','#'+nx.id);choose(nx.id)}}},()=>toast('Could not archive.'));return}
+ if(t.dataset.unarch){st.db.doc('sessions/'+t.dataset.unarch).update({status:'active'}).catch(()=>toast('Could not bring it back.'));return}
+ if(t.id==='arch'){st.showArch=!st.showArch;renderTabs();return}
  if(t.id==='send'){send();return}
  if(t.id==='glb'){ev.stopPropagation();$('#gl').classList.toggle('open');return}
  if(t.id==='glx'){$('#gl').classList.remove('open');return}
@@ -715,7 +772,6 @@ document.addEventListener('input',ev=>{
 document.addEventListener('change',ev=>{
  const t=ev.target;
  if(t.dataset.later){setAns(t.dataset.later,t.checked?{later:true,option:null}:{later:false},true)}
- if(t.id==='pick'&&ID.test(t.value)){history.replaceState(null,'','#'+t.value);choose(t.value)}
 });
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'){$('#ov').hidden=true;$('#pop').hidden=true;$('#gl').classList.remove('open')}});
 addEventListener('hashchange',()=>{const h=decodeURIComponent(location.hash.slice(1));if(h&&h!==st.sid&&st.sessions.some(s=>s.id===h))choose(h)});

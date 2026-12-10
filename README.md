@@ -120,10 +120,11 @@ names a *feeling* rather than a change — the grilling just starts a step wider
 two or three genuinely different readings of the ticket in front of you and says which it
 would back, because reacting is far easier than inventing.
 
-Its rounds run on the [grill desk](https://claude.ai/artifact/DHgH7igjbE8tDnoCpfHDDv), a
-claude.ai page that works on desktop (or installed as an app), phone and remote desktop: each
-question with why it's asked, its glossary words, choices with Claude's pick, your own words,
-and screen sketches to compare. See `skills/grill-with-docs/DESK.md`.
+Its rounds run on the [desk](https://claude.ai/artifact/DHgH7igjbE8tDnoCpfHDDv) (`skills/desk`):
+one claude.ai page, on desktop (or installed as an app), phone and remote desktop, where every
+agent, local or cloud, puts its questions in its own tab: each question with why it's asked, its
+glossary words, choices with Claude's pick, your own words, and sketches to compare. Cloud agents
+are woken when you press Send; local ones check every few minutes.
 
 ### Keeping going beats stalling
 
