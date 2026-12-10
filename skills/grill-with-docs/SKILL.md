@@ -12,7 +12,12 @@ the recommended answer on every question. `domain-modeling` owns the paperwork â
 terms against the glossary, sharpening fuzzy language, and writing the glossary and ADRs the
 moment a decision crystallises rather than batching them to the end.
 
-Two things this composition adds on top:
+**Run the rounds on the grill desk**, a page where the user sees each question's context, its
+glossary words and sketches of the choices, and answers from any device. [DESK.md](DESK.md) holds
+the loop and the shapes to write. It replaces the chat format for the questions themselves; the
+decisions, glossary and ADR rules below are unchanged.
+
+Three things this composition adds on top:
 
 - **Docs are updated inline, not afterwards.** A term resolved in round three goes into
   the glossary in round three. Batched documentation is documentation that never happens.

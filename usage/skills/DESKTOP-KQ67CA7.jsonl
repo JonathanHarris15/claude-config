@@ -65,3 +65,5 @@
 {"skill":"create-epic","by":"claude","at":"2026-12-08T20:04:31.000Z","session":"dd2f45f5-9c99-45d1-9c59-3f0626ee64f7"}
 {"skill":"tracker","by":"claude","at":"2026-12-08T20:04:35.949Z","session":"dd2f45f5-9c99-45d1-9c59-3f0626ee64f7"}
 {"skill":"sync-config","by":"you","at":"2026-12-10T17:20:12.146Z","session":"cd0a5ccc-9e4b-425f-81a9-acf88739b66f"}
+{"skill":"anthropic-skills:built-in-browser","by":"claude","at":"2026-12-10T17:30:59.815Z","session":"cd0a5ccc-9e4b-425f-81a9-acf88739b66f"}
+{"skill":"writing-for-agents","by":"claude","at":"2026-12-10T17:33:14.286Z","session":"cd0a5ccc-9e4b-425f-81a9-acf88739b66f"}
