@@ -69,3 +69,10 @@
 {"skill":"writing-for-agents","by":"claude","at":"2026-12-10T17:33:14.286Z","session":"cd0a5ccc-9e4b-425f-81a9-acf88739b66f"}
 {"skill":"sync-config","by":"you","at":"2026-12-10T18:05:52.022Z","session":"cd0a5ccc-9e4b-425f-81a9-acf88739b66f"}
 {"skill":"sync-config","by":"you","at":"2026-12-15T20:10:23.754Z","session":"4679a488-f23e-4cb0-a861-a52c6431e21c"}
+{"skill":"prototype","by":"claude","at":"2026-12-15T20:46:12.686Z","session":"c2b4f630-abfb-43ea-ba6f-3f866e3ac065"}
+{"skill":"tracker","by":"claude","at":"2026-12-16T23:20:30.738Z","session":"ade7f772-e39c-47a5-afa5-9f9b090bbe2f"}
+{"skill":"dataviz","by":"claude","at":"2026-12-17T18:27:58.033Z","session":"5f25d2a1-14d5-4b4f-8a3a-e3d7faa752c1"}
+{"skill":"codegraph-app:decide","by":"claude","at":"2026-12-17T20:30:31.207Z","session":"1bca7347-95d3-4624-a4be-642cdef84cd3"}
+{"skill":"anthropic-skills:built-in-browser","by":"claude","at":"2026-12-17T20:33:03.541Z","session":"1bca7347-95d3-4624-a4be-642cdef84cd3"}
+{"skill":"claude-api","by":"claude","at":"2026-12-22T14:39:44.813Z","session":"2304cb62-7086-4e2f-b906-ba3e9383a920"}
+{"skill":"sync-config","by":"claude","at":"2026-12-22T14:55:30.098Z","session":"2304cb62-7086-4e2f-b906-ba3e9383a920"}

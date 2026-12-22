@@ -1,4 +1,4 @@
-# MS — working notes
+# MOS — working notes
 
 Mosaic Services. How tickets move in this space, and what to know before you take
 one. Written for whoever picks up a ticket next, which is usually you.
