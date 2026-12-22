@@ -176,10 +176,10 @@ all of them and re-reading it per ticket is waste.
 Run **Phase 1 and 2** (read + two dials) on every ticket. Do not run any lane yet. This is
 cheap and it's what makes the queue honest.
 
-Dispatch a **subagent per ticket** to do the reading and classification in parallel — they're
-independent, and a column of thirty is otherwise a long silent wait. Each returns: size,
-clarity, proposed lane, whether it's **trivial**, and the one-line reason. You make the final
-call.
+Read a short column yourself. When it's long enough to be a long silent wait, split it between a
+few subagents, several tickets each, and give each one what you learned about the codebase in
+Phase A so it doesn't explore again. For every ticket they return: size, clarity, proposed lane,
+whether it's **trivial**, and the one-line reason. You make the final call.
 
 Be strict about trivial here, not generous. The cost of calling a real ticket trivial is a
 half-thought change built without you; the cost of the reverse is ten minutes. When the two

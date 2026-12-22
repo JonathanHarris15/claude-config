@@ -75,11 +75,11 @@ One message, three tool calls, so they run at once.
 
 **Standards** (`subagent_type=general-purpose`). Give it: the diff and log commands, the standards files you found, and **the whole smell baseline pasted in** — it has no other way to see it. The brief:
 
-> Report, per file or hunk: (a) every place the diff breaks a documented standard, citing the file and the rule; (b) any baseline smell you spot, naming it and quoting the hunk. Mark documented-standard breaches as hard or judgement; baseline smells are always judgement. A documented repo standard overrides the baseline. Skip anything tooling enforces. Under 400 words.
+> Report, per file or hunk: (a) every place the diff breaks a documented standard, citing the file and the rule; (b) any baseline smell you spot, naming it and quoting the hunk. Mark documented-standard breaches as hard or judgement; baseline smells are always judgement. A documented repo standard overrides the baseline. Skip anything tooling enforces. Report every finding, each in a sentence or two plus its quote.
 
 **Spec** (`subagent_type=general-purpose`). Give it: the diff and log commands, and the ticket's PRD in full. The brief:
 
-> Report: (a) acceptance criteria that are missing or only partly met; (b) behaviour in the diff nobody asked for — scope creep; (c) criteria that look implemented but where the implementation looks wrong. Quote the criterion for every finding. Under 400 words.
+> Report: (a) acceptance criteria that are missing or only partly met; (b) behaviour in the diff nobody asked for — scope creep; (c) criteria that look implemented but where the implementation looks wrong. Quote the criterion for every finding. Report every finding, each in a sentence or two plus its quote.
 
 **Domain** (`subagent_type=domain-language`). Give it the diff and let it do its own job: names that drift from the glossary, concepts the code invented that the model doesn't have, model terms the code quietly renamed. Add: check the change against the ADRs covering this area and flag anything that contradicts one.
 

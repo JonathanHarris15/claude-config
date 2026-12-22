@@ -126,7 +126,7 @@ If the unknown is about *feel* rather than fact — "would this even be nice to 
 and pinned against the domain model — sharpening terms, resolving edge cases, finding
 the decisions you didn't notice you were making.
 
-**What it needs:** Relentless one-at-a-time interrogation against the glossary and
+**What it needs:** Relentless interrogation, in rounds, against the glossary and
 the ADRs. That's `grill-with-docs`. **This is the default lane** — most tickets that
 aren't fog and aren't blocked on a fact land here.
 

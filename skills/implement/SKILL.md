@@ -11,7 +11,7 @@ You are the **executor**. `create-epic` maps the project, `plan-ticket` takes a 
 Read [BOARD.md](../tracker/BOARD.md) first. What binds you: you build **level-0 tickets** — the cards. Their **sub-tasks** are your checklist inside the card, not separate cards. You take work from **`To Do`** and you drive it `In Progress → In Review → Done`. Load the **tracker** skill to find this project's tracker, then the backend file it points you to. Read the project's working notes too, if it has them: their **Working a ticket** and **Review and merge** sections override any default below — what to run, what not to run, and what has to happen before review and after merge.
 
 Two responsibilities, always both:
-1. **Build the thing** — test-first at pre-agreed seams, small changesets, no regressions, docs grown. (This is the old `feature` discipline; `implement` absorbs it.)
+1. **Build the thing** — test-first at pre-agreed seams, small changesets, no regressions, docs grown.
 2. **Drive the board** — the ticket moves To Do → In Progress → In Review → Done as the work actually progresses, using the project's *real* columns (never assume a status name).
 
 Do not skip the moves and do not fake the build discipline. A merged PR with the ticket left in "To Do" is a failure of this skill.
@@ -38,20 +38,20 @@ Do not skip the moves and do not fake the build discipline. A merged PR with the
 - Identify the **existing module** this issue extends. Prefer growing an existing module over adding a new one; only propose a new module if there's a genuine seam that doesn't exist yet.
 - Define the **interface** the module exposes once this is done — inputs, outputs, behaviour — in precise domain language. This is what the tests will pin.
 
-## Phase 2: Tests first (at agreed seams)
+## Phase 2: Test first (at agreed seams)
 
-Write failing tests that specify the behaviour at the module's interface, before implementation. If a `/tdd` skill is available, use it for the red-green-refactor loop; otherwise run the loop inline. Rules:
+Phases 2 and 3 are one loop, run with the `/tdd` skill: write one failing test at the module's interface, build just enough to pass it, then write the next. Restructuring waits for the review in Phase 5. Rules:
 
 - Use domain language from the glossary — never implementation terms like `y_offset`, `line`, or `index` when a precise term exists.
 - Test what the module *does*, not how — tests that depend on internal state or private methods will rot.
 - Cover the cases and edge cases from the issue's acceptance criteria and any grilling, not hypothetical ones.
-- Run the new tests to confirm they fail **for the right reason** (not a syntax error or missing import).
+- Run each new test to confirm it fails **for the right reason** (not a syntax error or missing import).
 
 Not everything is TDD-able. Apply test-first at the pre-agreed seams (pure logic, module interfaces); for glue/UI where a test would just mirror the implementation, say so and build directly.
 
 ## Phase 3: Build
 
-Implement until the Phase 2 tests pass.
+Implement until the current test passes, then go back to Phase 2 for the next one. The loop ends when the sub-task's behaviour is covered.
 
 - Extend the identified module. Keep the interface as simple as possible; push complexity inward.
 - Keep changesets **small and focused** so Phase 4 catches regressions close to their cause.

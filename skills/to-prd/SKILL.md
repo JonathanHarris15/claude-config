@@ -75,7 +75,7 @@ The problem the user faces, from the user's perspective.
 The solution, from the user's perspective.
 
 ## User Stories
-A LONG, numbered list, each in the form: *As an `<actor>`, I want `<feature>`, so that `<benefit>`.* Cover all aspects of the feature extensively.
+A numbered list that covers every behaviour in the feature, each in the form: *As an `<actor>`, I want `<feature>`, so that `<benefit>`.*
 
 ## Implementation Decisions
 Modules built/modified and their interfaces; technical clarifications; architectural decisions; schema changes; API contracts; specific interactions. Do NOT include file paths or code snippets — they go stale. Exception: if a prototype produced a snippet that encodes a decision more precisely than prose can (state machine, reducer, schema, type shape), inline just the decision-rich part and note it came from a prototype.
