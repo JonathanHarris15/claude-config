@@ -1,6 +1,6 @@
 ---
 name: implement
-description: Build a planned ticket end-to-end, on whatever tracker the project uses, while driving it across the board — claim it and move it In Progress, work its sub-tasks test-first at agreed seams, guard against regressions, review, grow the docs, then commit/PR with the ticket key and transition to In Review / Done. Use with a ticket key, 'next' for the oldest ready one, or a count / ALL to run a whole batch of decision-free tickets unattended. Refuses tickets with no PRD.
+description: Build a planned ticket and move it across the board to In Review, with a PR and filmed proof. Use when the user wants a ticket built or implemented — a ticket key, 'next' for the oldest ready one, or a count / ALL to run a batch of decision-free tickets unattended.
 argument-hint: "A ticket key (PROJ-124), 'next' for the oldest ready one, or a count / ALL to batch-run every decision-free ticket"
 ---
 
@@ -8,7 +8,7 @@ argument-hint: "A ticket key (PROJ-124), 'next' for the oldest ready one, or a c
 
 You are the **executor**. `create-epic` maps the project, `plan-ticket` takes a ticket from `To Plan` and specs it (`to-prd`) and slices it (`to-subtasks`) — and `implement` **builds one ticket and moves it along the board as it goes**.
 
-Read [BOARD.md](../tracker/BOARD.md) first. What binds you: you build **level-0 tickets** — the cards. Their **sub-tasks** are your checklist inside the card, not separate cards. You take work from **`To Do`** and you drive it `In Progress → In Review → Done`. Load the **tracker** skill to find this project's tracker, then the backend file it points you to. Read the project's working notes too, if it has them: their **Working a ticket** and **Review and merge** sections override any default below — what to run, what not to run, and what has to happen before review and after merge.
+Read [BOARD.md](../tracker/BOARD.md) first. What binds you: you build **level-0 tickets** — the cards. Their **sub-tasks** are your checklist inside the card, not separate cards. You take work from **`To Do`** and you drive it `In Progress → In Review → Done`. If the tracker skill isn't loaded in this conversation yet, call the Skill tool with "tracker" to find this project's tracker, then read the backend file it points you to. Read the project's working notes too, if it has them: their **Working a ticket** and **Review and merge** sections override any default below — what to run, what not to run, and what has to happen before review and after merge.
 
 Two responsibilities, always both:
 1. **Build the thing** — test-first at pre-agreed seams, small changesets, no regressions, docs grown.
@@ -24,13 +24,13 @@ Do not skip the moves and do not fake the build discipline. A merged PR with the
 
 0. **Check there is code to work in.** A project may have no repo yet (see [the tracker skill](../tracker/SKILL.md)). If so, stop and say there is nothing to build in.
 1. **Resolve the target.** A ticket key means that ticket. `next` (or nothing) means list the `To Do` column and take the oldest unblocked ticket with a reachable sub-task — confirm with me before claiming. **A count or `ALL` means batch mode — go to `<batch>` instead of working these phases directly.**
-2. **Read the ticket fully**: its PRD (on Notion, follow the card's `PRD` property, and the epic's PRD if it links to one), acceptance criteria, comments, blockers, labels, sub-tasks, and its epic for context.
+2. **Read the ticket fully**: its PRD (where the backend file keeps PRDs on a spec page of their own, follow the ticket's link to it, and the epic's PRD if it links to one), acceptance criteria, comments, blockers, labels, sub-tasks, and its epic for context.
 3. **Check it's actually takeable.** If it's blocked by an open issue, stop and say so. If it has **no PRD** (no `## Problem Statement` + `## Acceptance Criteria`) it should never have left `To Plan` — **stop**, say the board was lying to you, and recommend `/plan-ticket <KEY>`. Don't build on fog, and don't quietly spec it yourself; that's how an un-reviewed guess becomes a merged PR.
-4. **The ticket vs its sub-tasks.** The **ticket** is the unit that rides the board. Work its **sub-tasks** one at a time (Phases 1–4 and 6, then commit, per sub-task; Phase 5's review runs once, over the whole ticket, before you ship), ticking each one as it lands, so the card stays true. The ticket itself moves `In Progress` once, at the start, and `In Review` once, at the end. If it has no sub-tasks, implement it directly — but say so, because `to-subtasks` should have made some.
+4. **The ticket vs its sub-tasks.** The **ticket** is the unit that rides the board. Work its **sub-tasks** one at a time (Phases 1–4 and 6, then commit, per sub-task; Phase 5's review and proof run once, over the whole ticket, before you ship), ticking each one as it lands, so the card stays true. The ticket itself moves `In Progress` once, at the start, and `In Review` once, at the end. If it has no sub-tasks, implement it directly — but say so, because `to-subtasks` should have made some.
 
    **If you were given a sub-task allowlist** (*"work only sub-tasks 1, 3 and 4"*), that list is a hard boundary. Work exactly those, in the order given, and **stop**. The ones left out need me, and doing "just the obvious part" of one is the failure this split exists to prevent. A ticket that still has unfinished sub-tasks when you stop is **not** finished: tick what you did, **do not open a PR**, push the branch, and say plainly which sub-task you stopped on and what it needs from me.
 5. **Move it to In Progress**, matching the project's real workflow. Assign it to me if the project expects an assignee.
-6. **Branch** named with the ticket key the way the backend file shows (`PROJ-124-ranking-fn`, or `124-ranking-fn` on GitHub), so the tracker links the work.
+6. **Branch** named with the ticket key the way the backend file shows (`PROJ-124-ranking-fn`, or `124-ranking-fn` where keys are bare numbers), so the tracker links the work.
 
 ## Phase 1: Understand where it lives
 
@@ -40,7 +40,7 @@ Do not skip the moves and do not fake the build discipline. A merged PR with the
 
 ## Phase 2: Test first (at agreed seams)
 
-Phases 2 and 3 are one loop, run with the `/tdd` skill: write one failing test at the module's interface, build just enough to pass it, then write the next. Restructuring waits for the review in Phase 5. Rules:
+Phases 2 and 3 are one loop. Call the Skill tool with "tdd" and run the loop its way: write one failing test at the seam the PRD's Testing Decisions name, build just enough to pass it, then write the next. Restructuring that is not a sub-task of its own waits for the review in Phase 5. Rules:
 
 - Use domain language from the glossary — never implementation terms like `y_offset`, `line`, or `index` when a precise term exists.
 - Test what the module *does*, not how — tests that depend on internal state or private methods will rot.
@@ -57,7 +57,7 @@ Implement until the current test passes, then go back to Phase 2 for the next on
 - Keep changesets **small and focused** so Phase 4 catches regressions close to their cause.
 - **A decision the PRD doesn't settle:** make your best call, note it, and keep going. Phase 7 puts these calls at the top of the PR, so they get reviewed as choices.
 - Log errors to `ERROR_LOG.md` lazily as they arise — one entry per problem, updated iteratively, no duplicates.
-- Tick the ticket's acceptance-criteria checkboxes (in its body) as each is genuinely met, so progress is visible on the board.
+- Tick the acceptance-criteria checkboxes in the ticket's PRD as each is genuinely met, so progress is visible on the board.
 
 ## Phase 4: Guard
 
@@ -65,13 +65,17 @@ After each meaningful change, run the tests related to it.
 
 If a test that was passing before this work began is now failing: **stop** and fix the regression before continuing. Do not reach Phase 6 with a regression open. Run a typecheck regularly too, and the full suite once, just before you open the PR — unless the working notes say the suite is too costly, in which case run what they allow and say so in the PR. If it fails and you can't tell whether this work caused it, run that test on the merge-base.
 
-## Phase 5: Review
+## Phase 5: Review, then prove
 
-Once per ticket, when nothing reachable is left and before you open a PR, run the **`/review`** skill on the change. It reviews three things at once and keeps them apart: whether the code follows the repo's standards, whether it does what this ticket's PRD asked for, and whether it speaks the language in the glossary.
+Both run once per ticket, when nothing reachable is left and before you open a PR.
+
+**Review.** Call the Skill tool with "review" on the change. It reviews four things at once and keeps them apart: whether the code is correct, whether it follows the repo's standards, whether it does what this ticket's PRD asked for, and whether it speaks the language in the glossary.
 
 The fixed point is the merge-base with main — the whole of this ticket's work, not the last commit. Pass it the ticket key so the Spec axis measures against the real acceptance criteria.
 
 Address what it surfaces before shipping. Treat a **Domain** finding as blocking — a wrong name outlives a bug, and it is cheap to fix now and expensive later. If you disagree with a finding, say why rather than quietly skipping it.
+
+**Prove.** Then call the Skill tool with "prove", passing the ticket key. It films the ticket's user stories in the real app and gives back the **proof link**: the address of the proof page, which is what I watch. For a change nobody can see or use, it gives back one line naming what proves it instead. Proof comes after the review's fixes so the films show the code that ships: change anything a film shows after that, and film it again.
 
 ## Phase 6: Grow
 
@@ -91,12 +95,12 @@ Once tests pass and no regressions remain:
 
 **When nothing reachable is left**, the ticket is either finished or stopped:
 
-- **Finished** — every sub-task is done. **Open a PR** with the key in the title, linked the way the backend file says, with every call you made that the PRD didn't settle listed at the top. **Move the ticket to In Review** (or skip it if the project has no review column). Then do whatever the working notes' **Review and merge** section asks before review, such as deploying a test build.
+- **Finished** — every sub-task is done. **Open a PR** with the key in the title, linked the way the backend file says. Its body leads with three things, in this order: the proof link, or that one line where there was nothing to film; every call you made that the PRD didn't settle, with any review finding you left unfixed and why; and the risk — what merging could break that the films don't show, and whether it could be undone. **Move the ticket to In Review** (or skip it if the project has no review column). Then do whatever the working notes' **Review and merge** section asks before review, such as deploying a test build.
 - **Stopped** — a HITL sub-task, or the end of an allowlist. Push the branch, **don't open a PR**, move the ticket back to `To Do`, and comment which sub-task it stopped on and what it needs from me.
 
 **On merge → Done.** If the tracker moves it on merge, let it and check. Otherwise move it yourself. Never leave a merged ticket behind. Then do whatever the working notes ask after merge. When every ticket under an epic is Done, the epic is done — tell me.
 
-Report at the end: the ticket key(s) moved, their new statuses, the branch/PR, the calls you made, and what's next in the tree.
+**Report at the end**, in plain words, for a reader who has not opened the ticket: what a person can now do that they couldn't before; the proof link; the PR; each call you made and why; where each ticket now sits on the board; and what is next in the tree. If the work taught you something the next run on this project should know — a command that doesn't work here, a trap in the code — offer it as a line for the project's working notes.
 
 </phases>
 
@@ -130,13 +134,13 @@ For each ticket in turn:
 2. Build it with the normal discipline — Phases 1→6. Tests still come first, regressions still
    stop you, the glossary still grows. **Batch does not mean sloppy.** What batch removes is the
    conversation, not the standard.
-3. Run `/review` on that ticket's commit range, and fix what it surfaces before moving on.
-4. **Commit once**, message led by the ticket key, so the ticket is one revertible unit.
-5. Move it to In Review and post a one-line comment saying it is in the batch branch.
+3. Phase 5 runs for every ticket: review, then prove. The review's fixed point is the commit before this ticket's work, so each ticket is judged on its own.
+4. **Commit once**, message led by the ticket key and with the ticket's story file in it, so the ticket is one revertible unit.
+5. Comment on the ticket that it is built on the batch branch, with its proof link. It moves to In Review when the PR opens.
 6. Run the tests related to that ticket before the next one starts, and the full suite once
    before you open the PR (the working notes can override this, as in Phase 4). If the full suite fails, find the ticket that caused it and park it.
 
-At the end, open **one PR** listing every ticket key it contains. Say which commit is which, and list the calls you made under each ticket.
+At the end, open **one PR** that lists every ticket it contains, by key and title, and under each what Phase 7 asks of any PR: its proof link, the calls you made and the risk, plus which commit is its. Every ticket has its own proof page, so I can judge, or drop, each on its own. Then move every ticket in the PR to In Review.
 
 ## Parking
 
@@ -159,7 +163,7 @@ of the mode.
 
 ## Reporting back
 
-Close with a short table — ticket, done or parked, one line why for each park, and any calls you made — plus the PR
+Close with a short table — ticket, done or parked, its proof link, one line why for each park, and any calls you made — plus the PR
 link and the total. Say plainly if the parked pile is bigger than the done pile; that means the
 planning was optimistic, not that the run failed, and it is worth knowing before the next batch.
 
@@ -197,8 +201,8 @@ build the AFK ones you can reach and stop at the first HITL one (see Phase 0.4),
 has already said that call needs me. If a sub-task labelled `afk` turns out to have a decision in
 it after all, make your best call, as in Phase 3, and keep going.
 
-**Ticking acceptance criteria** means editing the body — read it first, then re-set it,
-so you don't wipe anything you didn't write. Same for labels: keep exactly one state label if
+**Ticking acceptance criteria** means editing the PRD where it lives — the ticket's body, or its
+spec page — so read it first, then re-set it, and you don't wipe anything you didn't write. Same for labels: keep exactly one state label if
 the project uses them.
 
 </tracker-mechanics>

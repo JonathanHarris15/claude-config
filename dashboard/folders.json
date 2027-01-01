@@ -14,7 +14,8 @@
         "own/to-prd",
         "own/to-subtasks",
         "own/implement",
-        "own/review"
+        "own/review",
+        "own/prove"
       ]
     }
   ]

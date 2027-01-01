@@ -1,6 +1,6 @@
 ---
 name: diagnose
-description: Disciplined diagnosis loop for hard bugs and performance regressions. Reproduce → minimise → hypothesise → instrument → fix → regression-test. Use when user says "diagnose this" / "debug this", reports a bug, says something is broken/throwing/failing, or describes a performance regression.
+description: Disciplined diagnosis loop for hard bugs and performance regressions. Use when the user says "diagnose this" or "debug this", reports something broken, throwing or failing, describes a performance regression, or plan-ticket routes a bug here.
 ---
 
 # Diagnose
@@ -8,6 +8,8 @@ description: Disciplined diagnosis loop for hard bugs and performance regression
 A discipline for hard bugs. Skip phases only when explicitly justified.
 
 When exploring the codebase, use the project's domain glossary to get a clear mental model of the relevant modules, and check ADRs in the area you're touching.
+
+**Called from `plan-ticket`,** the ticket is still being planned, so the job is to find the cause and stop. Run Phases 1–4, then put the working tree back as you found it: the `[DEBUG-...]` logs out, the trial files deleted. Hand back three things: the symptom in the user's words, the one command that goes red on it, and the confirmed cause. The PRD carries that command to a later session, so quote it in full, with the text of any file it needs that you wrote. The fix is `implement`'s, once the ticket has its PRD.
 
 ## Phase 1 — Build a feedback loop
 
@@ -48,7 +50,7 @@ The goal is not a clean repro but a **higher reproduction rate**. Loop the trigg
 
 Stop and say so explicitly. List what you tried. Ask the user for: (a) access to whatever environment reproduces it, (b) a captured artifact (HAR file, log dump, core dump, screen recording with timestamps), or (c) permission to add temporary production instrumentation. Do **not** proceed to hypothesise without a loop.
 
-Do not proceed to Phase 2 until you have a loop you believe in.
+Phase 1 is done when one command goes **red** on the bug and green without it, and that loop is **tight**: seconds to run, the same answer every time.
 
 ## Phase 2 — Reproduce
 
@@ -61,6 +63,8 @@ Confirm:
 - [ ] You have captured the exact symptom (error message, wrong output, slow timing) so later phases can verify the fix actually addresses it.
 
 Do not proceed until you reproduce the bug.
+
+**Then minimise.** Cut the repro down — fewer inputs, fewer steps, less setup — and run the loop after every cut. Stop when cutting anything more turns it green. What is left points at the cause, and it is what Phase 5 turns into the regression test.
 
 ## Phase 3 — Hypothesise
 
@@ -104,6 +108,8 @@ If a correct seam exists:
 4. Watch it pass.
 5. Re-run the Phase 1 feedback loop against the original (un-minimised) scenario.
 
+**Three fixes that didn't hold** mean the picture of the bug is wrong, and a fourth fix won't mend it. Go back to Phase 3 with what the failures taught you, and tell the user the design itself may be the cause.
+
 ## Phase 6 — Cleanup + post-mortem
 
 Required before declaring done:
@@ -113,5 +119,6 @@ Required before declaring done:
 - [ ] All `[DEBUG-...]` instrumentation removed (`grep` the prefix)
 - [ ] Throwaway prototypes deleted (or moved to a clearly-marked debug location)
 - [ ] The hypothesis that turned out correct is stated in the commit / PR message — so the next debugger learns
+- [ ] Every log, request or record you quote in the ticket, commit or PR has its keys, tokens and real people's details blanked out
 
-**Then ask: what would have prevented this bug?** If the answer involves architectural change (no good test seam, tangled callers, hidden coupling) hand off to the `/improve-codebase-architecture` skill with the specifics. Make the recommendation **after** the fix is in, not before — you have more information now than when you started.
+**Then ask: what would have prevented this bug?** If the answer involves architectural change (no good test seam, tangled callers, hidden coupling), say so with the specifics and offer to file it as a ticket, so it goes through the board like any other work. Make the recommendation **after** the fix is in, not before — you have more information now than when you started.

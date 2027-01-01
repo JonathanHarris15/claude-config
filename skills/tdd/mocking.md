@@ -57,3 +57,7 @@ The SDK approach means:
 - No conditional logic in test setup
 - Easier to see which endpoints a test exercises
 - Type safety per endpoint
+
+## Keep mocks true
+
+A mock is a claim about how the real thing answers, and that claim goes stale: **mock drift**. Take a mock's behaviour from a recorded real response, the dependency's own types or docs, or a contract test that runs against the real thing, and say which in the test.

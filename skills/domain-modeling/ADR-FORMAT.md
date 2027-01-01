@@ -5,7 +5,7 @@ ADRs use sequential numbering. Where they go depends on the project's **Docs** s
 
 - **`repo`:** `docs/adr/0001-slug.md`, `0002-slug.md`, etc. Create the directory only when the first ADR is needed.
 - **`codegraph`:** not this file. `codegraph/adr/`, written by the `codegraph-app:decide` skill in codegraph's own template.
-- **Anything else:** one page per ADR, titled `0001 — Short title`, where the backend file says. On Notion that is a `Decision` page.
+- **Anything else:** one page per ADR, titled `0001 — Short title`, where the backend file says.
 
 ## Template
 
@@ -28,6 +28,10 @@ Only include these when they add genuine value. Most ADRs won't need them.
 ## Numbering
 
 Find the highest existing number and add one.
+
+## When a decision changes
+
+Write a new ADR for the new decision, and open it by naming the one it replaces and what was dropped. Then mark the old one `superseded by ADR-NNNN` in its Status, so readers and the `adr-drift` workflow stop holding the code to it.
 
 ## When to offer an ADR
 

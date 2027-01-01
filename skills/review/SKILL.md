@@ -1,12 +1,13 @@
 ---
 name: review
-description: "Review a change along three axes at once, in parallel sub-agents: Standards (does it follow the repo's documented standards and the code-smell baseline?), Spec (does it do what the ticket's PRD asked for?), and Domain (does it speak the language in the project's glossary and respect the ADRs?). Use when reviewing a branch, a PR, work in progress, or a finished ticket before it ships."
+description: "Review a change on four axes at once, each in its own sub-agent: Correctness, Standards, Spec and Domain. Use when reviewing a branch, a PR, work in progress, or a finished ticket before it ships."
 ---
 
 # Review
 
-Review the diff between `HEAD` and a fixed point along three axes that are deliberately kept apart:
+Review the change since a fixed point along four axes that are deliberately kept apart:
 
+- **Correctness** — does the code give the right result on every input and in every state it will meet?
 - **Standards** — does the code follow this repo's documented standards, and is it free of the smell baseline below?
 - **Spec** — does the code do what the originating ticket asked for?
 - **Domain** — does the code use the project's own language, and does it respect the decisions already recorded?
@@ -17,6 +18,7 @@ Each axis runs as its own sub-agent so they don't pollute each other's context, 
 
 A change can pass one axis and fail another:
 
+- Does what the ticket asked on the path everyone tried, and loses a save when two arrive together → **Spec pass, Correctness fail.**
 - Follows every standard, builds the wrong thing → **Standards pass, Spec fail.**
 - Does exactly what the ticket asked, ignores the repo's conventions → **Spec pass, Standards fail.**
 - Correct and conventional, invents a name the domain model doesn't have → **Domain fail**, and that name is now in the codebase forever.
@@ -29,16 +31,17 @@ Whatever the user gave you is the fixed point: a SHA, a branch, a tag, `main`, `
 
 Capture the comparison once and reuse it in every sub-agent prompt:
 
-- `git diff <fixed-point>...HEAD` (three dots, so it compares against the merge-base)
+- `git diff --merge-base <fixed-point>` — everything since the merge-base, edits not yet committed included
+- `git ls-files --others --exclude-standard` — new files git isn't tracking yet. They are part of the change, so name them for the sub-agents to read
 - `git log <fixed-point>..HEAD --oneline`
 
-Confirm `git rev-parse <fixed-point>` resolves and the diff is non-empty **before** spawning anything. A bad ref should fail here, not three times in parallel.
+Confirm `git rev-parse <fixed-point>` resolves and the change is non-empty **before** spawning anything. A bad ref should fail here, not four times in parallel.
 
 ## 2. Find the spec
 
 The spec is the originating ticket, in this order:
 
-1. A ticket key in the branch name or the commit messages (`PROJ-48`). Read the ticket and take its PRD — the body, or the spec page it links to on Notion — and its `## Problem Statement` and `## Acceptance Criteria` are what the Spec axis measures against. [The tracker skill](../tracker/SKILL.md) says where the project's tickets live. Keys look like `PROJ-48` on most tools and `#48` on GitHub.
+1. A ticket key in the branch name or the commit messages (`PROJ-48`). Read the ticket and take its PRD — the body, or the spec page it links to — and its `## Problem Statement` and `## Acceptance Criteria` are what the Spec axis measures against. [The tracker skill](../tracker/SKILL.md) says where the project's tickets live. Keys look like `PROJ-48` on most tools and `#48` on some.
 2. A path the user passed in.
 3. A spec file under `docs/` matching the branch or feature.
 4. Nothing found: ask. If the user says there is no spec, skip the Spec sub-agent and say so in the report.
@@ -69,9 +72,13 @@ Each smell reads *what it is* → *how to fix it*:
 - **Middle Man** — a class or function that mostly delegates onward. → Cut it, call the real target.
 - **Refused Bequest** — a subclass that ignores or overrides most of what it inherits. → Drop the inheritance, use composition.
 
-## 4. Spawn all three in parallel
+## 4. Spawn all four in parallel
 
-One message, three tool calls, so they run at once.
+One message, four tool calls, so they run at once.
+
+**Correctness** (`subagent_type=general-purpose`). Give it: the diff and log commands and the untracked files. The brief:
+
+> Hunt for defects in the changed code: an input or a state where it gives a wrong result, loses data, crashes, hangs, or shows someone what they shouldn't see. Read the code around each hunk too, since a defect often sits where the change meets what was already there. For every finding give the line, the concrete case that breaks it (these inputs, or this order of events → this wrong result), and how sure you are. Leave out any finding you can't give such a case for, and anything about style or naming or that a linter or typechecker catches. Put a defect that was already there before this change under its own heading.
 
 **Standards** (`subagent_type=general-purpose`). Give it: the diff and log commands, the standards files you found, and **the whole smell baseline pasted in** — it has no other way to see it. The brief:
 
@@ -79,7 +86,7 @@ One message, three tool calls, so they run at once.
 
 **Spec** (`subagent_type=general-purpose`). Give it: the diff and log commands, and the ticket's PRD in full. The brief:
 
-> Report: (a) acceptance criteria that are missing or only partly met; (b) behaviour in the diff nobody asked for — scope creep; (c) criteria that look implemented but where the implementation looks wrong. Quote the criterion for every finding. Report every finding, each in a sentence or two plus its quote.
+> Judge every acceptance criterion against the code itself; a ticked box is a claim, and the code is the evidence. Report: (a) acceptance criteria that are missing or only partly met; (b) behaviour in the diff nobody asked for — scope creep; (c) criteria that look implemented but where the implementation looks wrong. Quote the criterion for every finding. Report every finding, each in a sentence or two plus its quote.
 
 **Domain** (`subagent_type=domain-language`). Give it the diff and let it do its own job: names that drift from the glossary, concepts the code invented that the model doesn't have, model terms the code quietly renamed. Add: check the change against the ADRs covering this area and flag anything that contradicts one.
 
@@ -89,7 +96,7 @@ If the spec is missing, skip that sub-agent. If the project has no glossary, ski
 
 ## 5. Report
 
-Present the three under `## Standards`, `## Spec`, and `## Domain`, verbatim or lightly cleaned. Do not merge them and do not rerank across them.
+Present the four under `## Correctness`, `## Standards`, `## Spec` and `## Domain`. Lead each finding with what it costs, in plain words — what goes wrong for a person using the app, or what gets harder for whoever works on this code next — then its quote and where it is. Do not merge them and do not rerank across them.
 
 Close with one line: how many findings per axis, and the worst one **within each axis**. No single overall winner — picking one is exactly the reranking the separation exists to stop.
 

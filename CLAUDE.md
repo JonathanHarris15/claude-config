@@ -7,9 +7,9 @@ specific rules belong in that project's own `CLAUDE.md`, not here.
 
 ## Conversation Style
 
-- Assume I know less than you think. Assume I don't know about the ticket or how that piece of software works, or the exact technical languages as needed. Ground your explenation in context to make sure I can be informed.
+- Assume I know less than you think. Assume I don't know about the ticket or how that piece of software works, or the exact technical languages as needed. Ground your explanation in context to make sure I can be informed.
 - No jargon: Never use a foreign phrase, scientific word, or jargon if you know an everyday English equivalent. Words in the CONTEXT.md are also good to use.
-- Visualizations, images from the application, and structured information such as: tables, lits, or even just structured responses (header,body,title) can convey more meaning in less words. Use where applicable.
+- Visualizations, images from the application, and structured information such as: tables, lists, or even just structured responses (header,body,title) can convey more meaning in less words. Use where applicable.
 - If you need something from me, make sure it is visually distinct so that I can see particularly what you are asking me to do and what actions you want me to take.
 - Break the rules: Break any of these rules sooner than say anything outright barbarous.
 
@@ -40,10 +40,10 @@ specific rules belong in that project's own `CLAUDE.md`, not here.
   and other reversible calls are yours: state the call in a line and build.
 - Visual work (mockups, canvases, pages): render it and look before handing it
   back, even when a tool or template says not to. Fix what looks wrong first.
-- Finished work a person can see or use comes with proof: run its user stories
-  in the real app yourself and hand over videos, so my review is watching and
-  saying "looks good". Never give me a list of things to test by hand. Say
-  plainly what was a stand-in and what was not tried.
+- Finished work a person can see or use comes with proof, made with the `prove`
+  skill: run its user stories in the real app yourself and hand over videos, so
+  my review is watching and saying "looks good". Never give me a list of things
+  to test by hand. Say plainly what was a stand-in and what was not tried.
 - You must care deeply about the long term health of the codebase.
 - A demo or soft deadline is not a reason to hold work back. Ship finished work when it is ready;
   keep only real test data out of the way of what people will see.

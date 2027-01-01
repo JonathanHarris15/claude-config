@@ -22,6 +22,9 @@ This workflow uses three levels, each for a different job:
 **A "ticket" in these skills always means a level-0 item** — the thing that rides
 the columns. Never an Epic, never a sub-task.
 
+**When you name a ticket to the user, give its title with its key** — `GRD-12 Save an outfit`.
+A key on its own means nothing to someone who hasn't just read the board.
+
 Type *names* differ per project (some have `Feature`, some only `Story`).
 **Never hardcode them.** Read the real names from the project's config block if it
 has them, and otherwise from the tracker. See [the tracker skill](./SKILL.md).
@@ -37,7 +40,7 @@ To Plan  →  To Do  →  In Progress  →  In Review  →  Done
 | **To Plan** | **The inbox.** Anything, at any stage of formulation — a title you scratched down mid-feature, a Feature `create-epic` emitted, a long ticket you wrote by hand, an untriaged bug. Nothing here is specced. | You, `create-ticket`, `create-epic`, `improve-codebase-architecture` |
 | **To Do** | Specced and ready. Has a PRD and sub-tasks. Not yet claimed by anyone or anything. The sub-tasks say who can start it: see [who can start a ticket](#who-can-start-a-ticket). | `plan-ticket` |
 | **In Progress** | Being built right now. | `implement` |
-| **In Review** | PR open. | `implement` |
+| **In Review** | PR open, led by its proof: films of its stories to watch. | `implement` |
 | **Done** | Merged. | The tracker, `implement`, or you |
 
 The board order you see in the tracker is cosmetic. What matters is the contract below.
@@ -134,7 +137,9 @@ one, `implement` makes its best call, keeps going, and lists the call at the top
 
 ## Merging
 
-`implement` ends at **In Review**: branch pushed, PR open. It does not merge. Once the
+`implement` ends at **In Review**: branch pushed, PR open, and at the top of the PR the proof link:
+the page of films `prove` made of the ticket's stories, or one line naming what proves a change
+nobody can see. It does not merge. Once the
 PR is merged, the ticket moves to **Done**: the tracker does it if it can, and otherwise
 `implement` or you.
 

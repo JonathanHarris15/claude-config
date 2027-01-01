@@ -1,6 +1,6 @@
 ---
 name: notion-project
-description: Set up a Notion teamspace to the project standard, or bring existing projects up to date with it. Notion copies don't follow their template, so this is what keeps every project alike. Use when the user starts a new project, says "/notion-project", or changes how projects should be laid out in Notion.
+description: Set up a Notion teamspace to the project standard, or bring existing projects up to date with it. Use when the user starts a new project, says "/notion-project", or changes how projects should be laid out in Notion.
 argument-hint: "new <SHORT> to set up a new project, or check <SHORT> / check ALL to compare projects with the standard"
 ---
 

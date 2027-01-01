@@ -1,6 +1,6 @@
 ---
 name: create-ticket
-description: File one new ticket into the To Plan column of whatever tracker the project uses — a scratch idea, a bug you just hit, a follow-up you noticed mid-feature — without planning it. Captures enough context that /plan-ticket can pick it up cold later. Use when the user says "make a ticket", "file this", "add a bug for", "remind me to", or wants to jot something down without leaving the session. For a whole project, use create-epic.
+description: File one new ticket into To Plan without planning it — a scratch idea, a bug you just hit, a follow-up noticed mid-feature. Use when the user says "make a ticket", "file this", "add a bug for" or "remind me to". For a whole project, use create-epic.
 argument-hint: "What the ticket is about — a sentence is fine. Add 'bug' if it's a bug, or an epic name to file it under"
 ---
 
@@ -9,8 +9,9 @@ argument-hint: "What the ticket is about — a sentence is fine. Add 'bug' if it
 **One thing in, one ticket out, in `To Plan`.** Capture, don't plan. The thinking happens later in
 `/plan-ticket`, so this should take a minute, not ten.
 
-Read [BOARD.md](../tracker/BOARD.md) for what a ticket is. Load the **tracker** skill to find where
-this project keeps tickets, then use its backend file for every call.
+Read [BOARD.md](../tracker/BOARD.md) for what a ticket is. If the tracker skill isn't loaded in this
+conversation yet, call the Skill tool with "tracker" to find where this project keeps tickets, then
+use its backend file for every call.
 
 ## 1. Read what you were given
 

@@ -1,18 +1,18 @@
 ---
 name: grill-with-docs
-description: Grilling session that challenges your plan against the existing domain model, sharpens terminology, and updates the project's glossary and ADRs inline as decisions crystallise. Use when user wants to stress-test a plan against their project's language and documented decisions.
+description: Grilling session that tests a plan against the project's glossary and ADRs, and updates them as decisions land. Use when the user wants to stress-test a plan against their project's language and documented decisions, or plan-ticket routes a ticket to its grill lane.
 ---
 
 # Grill With Docs
 
-Run a **`/grilling`** session, using the **`/domain-modeling`** skill throughout.
+Call the Skill tool with "grilling", then with "domain-modeling", and run a grilling session with the domain-modeling skill in force throughout.
 
 That's the whole skill. `grilling` owns the interrogation — the design tree, the rounds,
 the recommended answer on every question. `domain-modeling` owns the paperwork — challenging
 terms against the glossary, sharpening fuzzy language, and writing the glossary and ADRs the
 moment a decision crystallises rather than batching them to the end.
 
-**Run the rounds on the desk** (the `desk` skill), with `kind: "grill"`: the user sees each
+**Run the rounds on the desk** — call the Skill tool with "desk" — with `kind: "grill"`: the user sees each
 question's context, its glossary words and sketches of the choices, and answers from any device. It replaces the chat format for the questions themselves; the
 decisions, glossary and ADR rules below are unchanged.
 

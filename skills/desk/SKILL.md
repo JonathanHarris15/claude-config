@@ -1,6 +1,6 @@
 ---
 name: desk
-description: The desk — put questions for the user on one page they answer from any device, with context, glossary words, a recommended pick and sketches to compare. Use when you need the user's decisions and they may be away from this chat, when a skill runs question rounds (grill-with-docs does), or when the user says to put it on the desk.
+description: The desk — one page of questions the user answers from any device. Use when you need the user's decisions and they may be away from this chat, when a skill runs question rounds (grill-with-docs does), or when the user says to put it on the desk.
 ---
 
 # The desk

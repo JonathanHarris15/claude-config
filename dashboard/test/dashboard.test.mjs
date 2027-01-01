@@ -161,10 +161,15 @@ test('it reads and writes only what it should', async () => {
 test('a link cannot lead out of the folder', async () => {
   const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'out-'))
   fs.writeFileSync(path.join(outside, 'x.md'), 'secret')
-  fs.symlinkSync(outside, path.join(root, 'skills/leak'))
+  // A junction, so Windows makes the link without asking for admin rights.
+  // Windows takes a junction away as a folder; elsewhere the link is a file.
+  const link = path.join(root, 'skills/leak')
+  fs.symlinkSync(outside, link, 'junction')
   assert.equal((await call('GET', '/api/file?path=skills/leak/x.md')).status, 403)
   assert.equal((await call('PUT', '/api/file', { path: 'skills/leak/new.md', text: 'x' })).status, 403)
-  fs.rmSync(path.join(root, 'skills/leak'))
+  if (process.platform === 'win32') fs.rmdirSync(link)
+  else fs.unlinkSync(link)
+  assert.equal(fs.existsSync(path.join(outside, 'x.md')), true)
   fs.rmSync(outside, { recursive: true })
 })
 

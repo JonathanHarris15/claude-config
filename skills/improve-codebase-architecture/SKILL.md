@@ -61,14 +61,14 @@ Do NOT propose interfaces yet. After the file is written, ask the user: "Which o
 
 ### 3. Grilling loop
 
-Once the user picks a candidate, run the **`/grilling`** skill to walk the design tree with them — constraints, dependencies, the shape of the deepened module, what sits behind the seam, what tests survive.
+Once the user picks a candidate, call the Skill tool with "grilling" and walk the design tree with them — constraints, dependencies, the shape of the deepened module, what sits behind the seam, what tests survive.
 
 Two references do the technical work here, both reached from the `codebase-design` skill:
 
 - **How to deepen this cluster safely**, given what it depends on — the four dependency categories, seam discipline, and replacing the old tests rather than layering on top of them: `DEEPENING.md`.
 - **Whether this is even the right interface** — spin up parallel sub-agents to design it several radically different ways, then compare on depth, locality, and seam placement: `DESIGN-IT-TWICE.md`. Offer this whenever the first interface is the only one anybody has drawn.
 
-Side effects happen inline as decisions crystallize — run the **`/domain-modeling`** skill to keep the domain model current as you go:
+Side effects happen inline as decisions crystallize — call the Skill tool with "domain-modeling" and keep the domain model current as you go:
 
 - **Naming a deepened module after a concept not in the glossary?** Add the term. Create the glossary lazily if it doesn't exist.
 - **Sharpening a fuzzy term?** Update the glossary right there.

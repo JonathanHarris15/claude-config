@@ -1,6 +1,6 @@
 ---
 name: plan-ticket
-description: Take a ticket from the To Plan column all the way to the board — read how big and how formed it is, route it down the right lane (trivial fast path, research / prototype / grill / diagnose, or escalate a whole project to create-epic), then converge on a PRD and sub-tasks and land it in To Do. The front door of the ticket workflow, on whatever tracker the project uses (Jira, Notion, GitHub Issues or another). Use with a ticket key (/plan-ticket PROJ-48), a count to plan the N smallest (/plan-ticket 10), or ALL for the whole column.
+description: The front door of the ticket workflow — take a To Plan ticket from loose idea to a PRD with sub-tasks, landed in To Do. Use when the user wants a ticket planned or specced — a ticket key (PROJ-48), a count to plan the N smallest, or ALL for the whole column.
 argument-hint: "A ticket key (PROJ-48), a count for the N smallest (10), or ALL for the whole To Plan column"
 ---
 
@@ -20,7 +20,7 @@ skill is about **reading which one you're holding** before you start working it.
 
 ## Phase 0: Gate
 
-Load the **tracker** skill. It finds where this project keeps its tickets and docs — from the
+Call the Skill tool with "tracker". It finds where this project keeps its tickets and docs — from the
 config block, clues in the repo, or by asking — and points you to the backend file that says how
 to touch them. Load the tools it names.
 
@@ -57,9 +57,10 @@ Apply [ROUTING.md](./ROUTING.md). Two dials, **size first**:
 2. **Clarity** — fog / unknowns / sharp / already-specced. (Bugs skip this — they go to
    `/diagnose` to be reproduced first.)
 
-## Phase 3: Say what you see, and get agreement
+## Phase 3: Say what you see, then go
 
-**Do not silently start a lane.** Tell the user what you read and where you're taking it:
+Tell the user what you read and where you're taking it, then start the lane in the same message.
+They redirect you if the read is wrong:
 
 > **PROJ-48 — "Make onboarding less painful"**
 >
@@ -74,13 +75,18 @@ Apply [ROUTING.md](./ROUTING.md). Two dials, **size first**:
 > three is the itch you were actually scratching, and I'll say which one I'd back. Once we
 > have the change named, we sharpen it. Roughly 15 minutes.
 >
-> Sound right, or do you already know which one you meant?
+> So, first question: …
 
-Give a **recommendation with reasoning**, not a menu. If the user overrides you ("no, just
-grill it, I know what I want"), take the override — but if you think they're wrong, say so
-once, then do as they say.
+Give a **recommendation with reasoning**, not a menu. Stop for an answer before the lane only
+when the read is a coin-flip between two lanes that would make different tickets, such as one
+ticket or a whole project. If the user overrides you ("no, just grill it, I know what I want"),
+take the override — but if you think they're wrong, say so once, then do as they say.
 
 ## Phase 4: Run the lane
+
+Every lane named with a slash below is a skill with instructions of its own. Run it by calling
+the Skill tool with its name (`grill-with-docs`, `research`, `prototype`, `diagnose`,
+`create-epic`), so those instructions load.
 
 | Read | Run |
 | --- | --- |
@@ -88,7 +94,7 @@ once, then do as they say.
 | **An investigation ticket** | Labelled `investigation`, summary prefixed `[research]` / `[prototype]` / `[grill]` / `[task]`. Resolve it by its prefix: `[research]` → `/research`, `[prototype]` → `/prototype`, `[grill]` → `/grill-with-docs`, `[task]` → just do the small thing. The output is a **decision**, not code. Post the decision as a comment (what we decided and why, linking any research or prototype asset), close the ticket, and **stop — skip Phase 5 and 6 entirely.** See [BOARD.md](../tracker/BOARD.md). |
 | **A project, not a ticket** | `/create-epic`. The epic's Features land back in `To Plan` as fresh tickets. Close PROJ-48 with a comment linking the epic — it did its job. **Stop here**; the new tickets each come through `plan-ticket` on their own. |
 | **A pile** | Split it: file each sibling in `To Plan` the way `/create-ticket` does, close the original, then plan each. |
-| **Bug** | `/diagnose` — reproduce and find the cause. Then re-read the clarity dial; usually the cause makes the fix obvious → go straight to Phase 5. If it won't reproduce, park it in `To Plan` with what you found and say what you need. |
+| **Bug** | `/diagnose`, as far as a confirmed cause — the fix is `implement`'s. Then re-read the clarity dial; usually the cause makes the fix obvious → go straight to Phase 5. If it won't reproduce, park it in `To Plan` with what you found and say what you need. |
 | **Fog** | `/grill-with-docs`, opened wide — name the change before sharpening it. Say out loud that you're starting from nothing. |
 | **Unknowns (facts)** | `/research` → then `/grill-with-docs`. |
 | **Unknowns (feel)** | `/prototype` → then `/grill-with-docs`. |
@@ -99,9 +105,9 @@ Lanes **flow into each other**. A grilling that surfaces a factual unknown hands
 research that resolves it hands back to grill. Passing through two or three is normal, not a
 failure — just say when you're moving between them.
 
-**Placement.** Before you converge: if the ticket has no epic, ask which epic it
-belongs under, or confirm it's genuinely standalone (bugs and one-off chores usually are).
-Don't invent an epic for a one-off.
+**Placement.** Before you converge: if the ticket has no epic, put it under the epic it plainly
+belongs to and say so, or leave it standalone (bugs and one-off chores usually are). Ask only
+when two epics fit equally well. A one-off stays a one-off.
 
 ## Phase 5: Converge
 
@@ -110,11 +116,12 @@ ticket** never reaches this phase: its output is a decision comment, not a PRD. 
 ticket runs `to-prd` in its short form and stops there — no sub-tasks, because the ticket is
 the sub-task.
 
-1. **`/to-prd`** — writes **this ticket's** PRD: in its body, or on a spec page the card links
-   to where the tracker keeps PRDs that way (Notion). One PRD per ticket, never a second copy.
-2. **`/to-subtasks`** — adds the **sub-tasks** to it. These don't get board columns; they live
-   inside the card, which is what lets you open a To Do ticket in the morning and see it got 4 of
-   7 done before it stalled.
+1. **Call the Skill tool with "to-prd".** It writes **this ticket's** PRD: in its body, or on a
+   spec page the ticket links to where the tracker keeps PRDs that way. One PRD per ticket,
+   never a second copy.
+2. **Call the Skill tool with "to-subtasks".** It adds the **sub-tasks** to it. These don't get
+   board columns; they live inside the card, which is what lets you open a To Do ticket in the
+   morning and see it got 4 of 7 done before it stalled.
 
 ## Phase 6: Land it
 
@@ -136,7 +143,7 @@ The classification that matters most is **per sub-task**, not per ticket. A HITL
 longer condemns the whole ticket — but a HITL sub-task *mislabelled AFK* is worse, because a
 builder walks straight into it believing it's mechanical. When in doubt, call it HITL.
 
-**Recommend, with the reason, then confirm before moving:**
+**Say who can start it, with the reason, and move it.** The move is easy to undo, so it needs no answer first:
 
 > Specced. PROJ-48 has a PRD and 5 sub-tasks.
 >
@@ -147,7 +154,7 @@ builder walks straight into it believing it's mechanical. When in doubt, call it
 >
 > (If sub-task 3 blocked the others, it would need you first — but it doesn't.)
 >
-> Move it to To Do?
+> It's in To Do now.
 
 Move it per the backend file. **Never assume a column or transition exists**; if there's no valid
 path from the current status, say so and stop.
