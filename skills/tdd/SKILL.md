@@ -1,6 +1,6 @@
 ---
 name: tdd
-description: Test-driven development. Use when the user wants to build features or fix bugs test-first, mentions "red-green-refactor", or wants integration tests.
+description: Test-driven development. Use when building a feature or fixing a bug test-first, when implement runs its red-green loop, or when the user wants integration tests.
 ---
 
 # Test-Driven Development
@@ -17,11 +17,11 @@ See [tests.md](tests.md) for examples and [mocking.md](mocking.md) for mocking g
 
 ## Seams — where tests go
 
-A **seam** is the public boundary you test at: the interface where you observe behavior without reaching inside. Tests live at seams, never against internals.
+A **seam** is the public interface you test at: where you observe behavior without reaching inside. Tests live at seams, never against internals.
 
-**Test only at pre-agreed seams.** Before writing any test, write down the seams under test and confirm them with the user. No test is written at an unconfirmed seam. In an unattended run (`/implement` in batch mode), take the seams from the PRD's Testing Decisions, or pick them yourself where it names none, and list your picks with the other calls in the PR. You can't test everything — agreeing the seams up front is how testing effort lands on the critical paths and complex logic instead of every edge case.
+**Test only at pre-agreed seams.** A ticket's seams were agreed when its PRD was written: take them from its Testing Decisions. With no PRD, write down the seams under test and confirm them with the user before writing any test. In an unattended run where none is named, pick them yourself and list your picks with the other calls in the PR. You can't test everything — agreeing the seams up front is how testing effort lands on the critical paths and complex logic instead of every edge case.
 
-Ask: "What's the public interface, and which seams should we test?"
+Ask: "What's the public interface, and which seams should we test?" Say of each seam you propose, in a line, what a test there catches and what it misses.
 
 When the shape of that interface is itself in question — how deep the module is, where the seam belongs, what the interface should expose — call the Skill tool with "codebase-design". It holds the module, interface, depth, seam, adapter, leverage and locality vocabulary, and the rules for designing something you can test through. It is a reference to consult, not a session to run.
 
@@ -35,4 +35,4 @@ When the shape of that interface is itself in question — how deep the module i
 
 - **Red before green.** Write the failing test first, then only enough code to pass it. Don't anticipate future tests or add speculative features.
 - **One slice at a time.** One seam, one test, one minimal implementation per cycle.
-- **Refactoring is not part of the loop.** It belongs to the review stage — see the `/review` skill. Interleaving refactors with red → green is how one slice quietly becomes a rewrite. Get to green, keep going, and let the review find what wants restructuring; its smell baseline is the list you would otherwise be trying to hold in your head.
+- **Refactoring is not part of the loop.** Unless a sub-task is itself a planned restructuring, it belongs to the review stage, which the `review` skill runs. Interleaving refactors with red → green is how one slice quietly becomes a rewrite. Get to green, keep going, and let the review find what wants restructuring; its smell baseline is the list you would otherwise be trying to hold in your head.

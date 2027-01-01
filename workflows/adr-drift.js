@@ -49,7 +49,7 @@ const VERDICT = {
 const adrDir = args?.adrDir ?? 'docs/adr'
 
 const index = await agent(
-  `List every ADR file under ${adrDir}/. For each, return its path and a one-line summary of the decision it records. If the directory does not exist, return an empty array.`,
+  `List every ADR file under ${adrDir}/. For each, return its path, a one-line summary of the decision it records, and whether its status says it is superseded or deprecated. If the directory does not exist, return an empty array.`,
   {
     phase: 'Check',
     label: 'index ADRs',
@@ -60,8 +60,12 @@ const index = await agent(
           type: 'array',
           items: {
             type: 'object',
-            properties: { path: { type: 'string' }, decision: { type: 'string' } },
-            required: ['path', 'decision'],
+            properties: {
+              path: { type: 'string' },
+              decision: { type: 'string' },
+              superseded: { type: 'boolean', description: 'true when its status says superseded or deprecated' },
+            },
+            required: ['path', 'decision', 'superseded'],
           },
         },
       },
@@ -75,12 +79,18 @@ if (!index?.adrs?.length) {
   return { violations: [] }
 }
 
-log(`Checking ${index.adrs.length} ADRs against the codebase.`)
+// A superseded ADR no longer binds the code. Name the ones left out, so a
+// skipped decision leaves a trace.
+const binding = index.adrs.filter((adr) => !adr.superseded)
+const leftOut = index.adrs.filter((adr) => adr.superseded).map((adr) => adr.path.split('/').pop())
+if (leftOut.length) log(`Left out ${leftOut.length} superseded: ${leftOut.join(', ')}.`)
+
+log(`Checking ${binding.length} ADRs against the codebase.`)
 
 // pipeline, not parallel: an ADR's findings start verifying as soon as THAT
 // ADR is done, instead of waiting for the slowest ADR to finish first.
 const perAdr = await pipeline(
-  index.adrs,
+  binding,
 
   (adr) =>
     agent(

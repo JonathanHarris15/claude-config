@@ -1,6 +1,6 @@
 ---
 name: research
-description: Investigate a question against high-trust primary sources and capture the findings where the project keeps its write-ups. Use when the user wants a topic researched, docs or API facts gathered, or reading legwork delegated to a background agent — and the resolver for [research] investigation tickets.
+description: Investigate a question against primary sources, in a background agent, and save the findings where the project keeps its write-ups. Use when the user wants a topic researched, docs or API facts gathered, or a [research] investigation ticket resolved.
 ---
 
 Spin up a **background agent** to do the research, so you keep working while it reads.

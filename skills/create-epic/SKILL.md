@@ -1,6 +1,6 @@
 ---
 name: create-epic
-description: Shape a whole project into an epic, on whatever tracker the project uses, and split it into the sibling tickets it's actually made of, ordered by what blocks what and dated. Use when work arrives project-sized — several demoable checkpoints, or you keep saying "and then also…" — whether it arrives cold as a rough idea or as a To Plan ticket that turned out to be five tickets.
+description: Shape a whole project into an epic and split it into the tickets it is made of, ordered by what blocks what. Use when work arrives project-sized — several demoable checkpoints, a rough idea that keeps growing, or a To Plan ticket that turned out to be five tickets.
 argument-hint: "The project idea (a rough sentence is fine), or an existing epic's key or name to re-chart"
 ---
 
@@ -121,8 +121,8 @@ If there's no epic deadline, that's a valid answer — skip dates and say so. Bu
 
 ## Phase 5: Publish
 
-Load the **tracker** skill to find this project's tracker, and its backend file for how to create
-and link things. In order:
+If the tracker skill isn't loaded in this conversation yet, call the Skill tool with "tracker" to
+find this project's tracker, then read its backend file for how to create and link things. In order:
 
 1. Confirm the project and its types with me.
 2. Create the **Epic**. Its body opens with a short summary: two or three plain sentences on

@@ -1,10 +1,10 @@
 ---
 name: to-prd
-description: Turn the current conversation context into a PRD for its ticket — in the ticket's body, or on a spec page the ticket links to when the tracker's backend says so (Notion does) — then hand off to to-subtasks to break it into sub-tasks. Normally invoked by plan-ticket once a ticket's fog has cleared (via research / prototype / grill-with-docs). The spec step that makes a ticket eligible to leave To Plan, on whatever tracker the project uses.
+description: Write a ticket's PRD from what this conversation already knows — the spec that makes a ticket eligible to leave To Plan. Use when plan-ticket converges, or when the user asks for a PRD or a spec for a ticket.
 argument-hint: "Optional: the ticket key this PRD specifies (e.g. PROJ-123)"
 ---
 
-Take the current conversation context and codebase understanding and produce a **PRD** (Product Requirements Document), attached to **the ticket it specifies** — in the ticket's body on most trackers, or on its own spec page that the ticket links to where the backend file says so (Notion). A PRD is a *narrative* — the "what and why," not the "how."
+Take the current conversation context and codebase understanding and produce a **PRD** (Product Requirements Document), attached to **the ticket it specifies** — in the ticket's body on most trackers, or on its own spec page that the ticket links to where the backend file says so. A PRD is a *narrative* — the "what and why," not the "how."
 
 Do NOT interview the user — synthesise what you already know. (If you need to interrogate an unclear ticket first, that's `grill-with-docs`; to shape a whole project, that's `create-epic`.)
 
@@ -16,7 +16,7 @@ Tickets wait in the **`To Plan`** column carrying, at best, a loose brief. `/pla
 To Plan ticket → /plan-ticket → [research | prototype | grill | diagnose] → to-prd → to-subtasks → lands on the board
 ```
 
-So `to-prd` is the **sharpening** step: it takes the loose description the ticket had, plus everything the lane surfaced, and turns it into a full PRD. Where the PRD lives is the tracker's call: most keep it in the ticket body, Notion keeps it on a spec page that the card links to through its `PRD` property. Either way there is one PRD per ticket, never a second condensed copy. The implementation steps that `to-subtasks` creates next are that ticket's **sub-tasks**.
+So `to-prd` is the **sharpening** step: it takes the loose description the ticket had, plus everything the lane surfaced, and turns it into a full PRD. Where the PRD lives is the tracker's call: most keep it in the ticket body, and some keep it on a spec page that the ticket links to. Either way there is one PRD per ticket, never a second condensed copy. The implementation steps that `to-subtasks` creates next are that ticket's **sub-tasks**.
 
 **"Ticket" means the level-0 card you're speccing** — typed `ticket`, `Story`, `Task` or `Bug` depending on the project. See [BOARD.md](../tracker/BOARD.md).
 
@@ -58,7 +58,9 @@ Explore the repo to understand the current state, if you haven't already. Read t
 
 Sketch the major modules you'll build or modify. Actively look for **deep modules** — ones that hide a lot of functionality behind a simple, testable interface that rarely changes — over shallow pass-throughs.
 
-Check with the user that these modules match their expectations, and which they want tests written for. This is the one confirmation step; everything else is synthesis.
+Then name the **seams** the tests will be written at: the highest interface that covers the behaviour, an existing one where there is one, and ideally just one. `implement` writes its tests there.
+
+Check with the user that the modules and the seams match their expectations. This is the one confirmation step; everything else is synthesis.
 
 ### 3. Write the PRD onto the ticket
 
@@ -75,16 +77,16 @@ The problem the user faces, from the user's perspective.
 The solution, from the user's perspective.
 
 ## User Stories
-A numbered list that covers every behaviour in the feature, each in the form: *As an `<actor>`, I want `<feature>`, so that `<benefit>`.*
+A numbered list that covers every behaviour in the feature, each in the form: *As an `<actor>`, I want `<feature>`, so that `<benefit>`.* These are what `prove` acts out, one by one, so write each as something a person does and what comes of it.
 
 ## Implementation Decisions
 Modules built/modified and their interfaces; technical clarifications; architectural decisions; schema changes; API contracts; specific interactions. Do NOT include file paths or code snippets — they go stale. Exception: if a prototype produced a snippet that encodes a decision more precisely than prose can (state machine, reducer, schema, type shape), inline just the decision-rich part and note it came from a prototype.
 
 ## Acceptance Criteria
-- [ ] The checkable "done" conditions for the whole ticket (external behaviour, not implementation detail).
+- [ ] The checkable "done" conditions for the whole ticket (external behaviour, not implementation detail). On a bug, include what must keep working exactly as it does now.
 
 ## Testing Decisions
-What makes a good test (external behaviour, not implementation details); which modules will be tested; prior art (similar tests in the codebase).
+The seams the tests are written at, and why there; what makes a good test here (external behaviour, not implementation details); prior art (similar tests in the codebase).
 
 ## Out of Scope
 What is deliberately not being done.
@@ -96,12 +98,12 @@ Anything else.
 
 ### 4. Hand off
 
-Tell the user the ticket key and confirm where the PRD now lives (its body, or the linked spec page). If `plan-ticket` called you, hand back to it. Called directly, run `to-subtasks` next, then tell the user `/plan-ticket <KEY>` lands it in `To Do` — `implement` won't take it until then.
+Tell the user the ticket key and confirm where the PRD now lives (its body, or the linked spec page). If `plan-ticket` called you, hand back to it. Called directly, call the Skill tool with "to-subtasks" next, then tell the user `/plan-ticket <KEY>` lands it in `To Do` — `implement` won't take it until then.
 
 <tracker-mechanics>
 
-See [the tracker skill](../tracker/SKILL.md) to find the tracker and its backend file, which says
-how to write a body without destroying what's already there.
+If the tracker skill isn't loaded in this conversation yet, call the Skill tool with "tracker".
+Its backend file says how to write a body without destroying what's already there.
 
 **Find the ticket.** If the user passed a key, use it. Otherwise ask which **ticket** this PRD
 specifies, or offer to file it first with `create-ticket` (or `create-epic` for a whole project). Read it to
@@ -109,8 +111,8 @@ confirm it exists, reuse its title and vocabulary, and capture the current body 
 preserves what should survive.
 
 **Write the PRD where the backend file says.** Most backends: the ticket's body, set to the
-filled template. Notion: a spec page in Docs, linked from the card under a short summary (see
-"The PRD" in [NOTION.md](../tracker/backends/NOTION.md)). Either way there is exactly one PRD,
+filled template. A backend that keeps PRDs on spec pages of their own says how under its own
+"The PRD" heading. Either way there is exactly one PRD,
 never a second condensed copy.
 
 **When the epic already has a PRD,** the ticket still gets its own, but don't repeat the
@@ -120,8 +122,8 @@ criteria. Every template heading stays; a section the epic already covers can be
 pointing there. Shorter is better as long as `to-subtasks` and `implement` can work from it.
 
 **Speccing an epic.** If the user hands you an epic, not a ticket, the PRD covers the whole
-epic. On Notion it goes on its own spec page linked from the epic, the same way. On trackers
-that keep PRDs in bodies, write it into the epic's body below the sections `create-epic` wrote.
+epic. Where PRDs have spec pages of their own, it goes on one linked from the epic, the same way. Where
+they live in bodies, write it into the epic's body below the sections `create-epic` wrote.
 
 **Readiness — don't move the ticket.** The PRD makes the ticket *specified*, not *ready*.
 Speccing is only half of it: the ticket still needs its sub-tasks (`to-subtasks`), and something

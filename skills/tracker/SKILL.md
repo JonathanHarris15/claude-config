@@ -1,6 +1,6 @@
 ---
 name: tracker
-description: Find out where a project keeps its tickets and docs — Jira, Notion, GitHub Issues, or another tool such as Linear, Asana or Todoist — and how to read, create, move and comment on tickets there. Every ticket skill loads this before it touches a ticket, the glossary or an ADR. Use directly with /tracker to detect a project's setup and write its config block, or to see what a project is wired to.
+description: Find where a project keeps its tickets and docs — Notion, Jira, GitHub Issues or another tool — and how to read, create, move and comment on tickets there. Use before touching a ticket, the glossary or an ADR, or with /tracker to detect a project's setup and write its config block.
 argument-hint: "Optional: a ticket key or short name to look up. With nothing, detect the current repo's setup"
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: sync-config
-description: Sync the global claude-config repo (~/.claude) with its GitHub remote from any directory — commit local changes, figure out which side is ahead, replay local work on top of the remote without ever discarding it, then push to main or open a pull request. Use when the user says "sync config", "sync my claude config", "/sync-config", or wants their ~/.claude skills/settings brought in line with the remote.
+description: Sync the global claude-config repo (~/.claude) with its GitHub remote, from any directory, keeping the work on both sides. Use when the user says "sync config" or wants their ~/.claude skills and settings brought in line with the remote.
 argument-hint: "'pr' to open a pull request instead of pushing straight to main; nothing for the default push"
 ---
 

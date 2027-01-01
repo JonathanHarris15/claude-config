@@ -73,10 +73,6 @@ finished; what you're skipping is the paperwork, not the thought.
 **If it stops being trivial while you're writing those two lines, say so and reroute.**
 That happens, and catching it costs a sentence. Pushing on regardless costs a bad ticket.
 
-**Placement.** While you're here: if the ticket is one deliverable but has **no epic
-parent**, ask which epic it belongs under — or whether it's genuinely standalone
-(bugs and small chores usually are). Don't invent an epic for a one-off.
-
 ---
 
 ## Dial 2 — Clarity: how much fog is left?

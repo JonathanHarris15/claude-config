@@ -18,6 +18,7 @@ The user has asked for a **retrospective**. You are suggesting improvements to t
 - **Automated checks**: are there automated checks that could catch errors the agent made? Linting, typing, tests, filesystem linters? _Use when_ the agent made a mistake that could have been caught by an automated check.
 - **Test runs**: were the tests that ran worth their cost? Slow, flaky, rerun with nothing changed, green while the bug was still there, or testing a mock instead of a real seam? _Use when_ tests ran in the session.
 - **Skill use**: did the right skill fire at the right moment? Did one fire on the wrong task, or fail to fire when its task came up? Once running, were its steps followed, skipped, or fighting the work? Most fixes land in the skill's description (when it fires) or a step's completion criterion (when it's done). _Use when_ a skill ran, or the agent did by hand what a skill covers.
+- **Proof**: did the films cover every story, or did the user still have to try something by hand? Did a stand-in hide a fault the real thing would have shown? _Use when_ `prove` ran, or should have.
 - **Coding standards**: should the **Standards axis** of the `/review` skill be given a new rule to enforce? Should an existing rule be removed or clarified? A repo-level `CODING_STANDARDS.md` is where a project's own rules live; `/review` reads it and overrides its smell baseline with it. _Use when_ the review failed to catch a mistake.
 - **Domain drift**: did the session coin a name the domain model doesn't have, or quietly rename one it does? That belongs in the glossary, or in an ADR if a decision was made and not written down. _Use when_ the review's Domain axis found something, or should have.
 - **Global AGENTS.md**: are there any steering instructions that should be moved to coding standards (or automated checks) instead? _Use when_ the AGENTS.md file is particularly large - in the repo OR the user's global scope.
@@ -25,7 +26,9 @@ The user has asked for a **retrospective**. You are suggesting improvements to t
 - **No-ops**: look for instructions in steering files that don't modify the agent's behavior. _Use when_ the steering files are large and unwieldy.
 - **Information access**: look for opportunities to increase the agent's access to information. Teeing dev server logs, readonly access to third-party services. _Use when_ a crucial piece of information was not available to the agent.
 
-4. Present these candidates to the user, in order of severity.
+4. Give each candidate the **strongest home that holds**. A mistake a machine can catch becomes a test, a lint rule, a hook or a CI check that fails on it. Only what no check can catch becomes a line in `CODING_STANDARDS.md`, and only what needs explaining becomes a doc or a skill change. A repo with no check that runs before a merge is itself a finding.
+
+5. Present these candidates to the user, in order of severity.
 
 ## Reference
 

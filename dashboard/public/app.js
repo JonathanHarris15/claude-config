@@ -577,7 +577,7 @@ async function renderFlow() {
         <a class="btn" href="/workflow.svg" target="_blank" rel="noopener noreferrer">${icon('file')}Full size</a>
       </div>
       <figure class="flow-figure">
-        <img src="/workflow.svg" alt="The ticket workflow: four ways in create tickets in To Plan; /plan-ticket routes each down a lane to To Do; /implement builds it; /review and a pull request move it to In Review; merging moves it to Done. The tracker skill sits under all of it.">
+        <img src="/workflow.svg" alt="The ticket workflow: four ways in create tickets in To Plan; /plan-ticket routes each down a lane to To Do; /implement builds it; /review, /prove and a pull request move it to In Review; merging moves it to Done. The tracker skill sits under all of it.">
       </figure>
       ${links}
       <p class="note dim">The picture lives at <code>docs/workflow.svg</code>, hand-written and synced with the rest of this folder.</p>

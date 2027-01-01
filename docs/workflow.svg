@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 1430" width="980" height="1430" role="img" aria-labelledby="t d">
   <title id="t">The ticket workflow</title>
-  <desc id="d">Four ways in create tickets in To Plan. /plan-ticket routes each one down a lane and lands it in To Do. /implement builds it, /review checks it and a PR moves it to In Review, and merging moves it to Done. The tracker skill sits under all of it.</desc>
+  <desc id="d">Four ways in create tickets in To Plan. /plan-ticket routes each one down a lane and lands it in To Do. /implement builds it, /review checks it, /prove films its user stories and a PR moves it to In Review, and merging moves it to Done. The tracker skill sits under all of it.</desc>
   <style>
     :root { --bg:#ffffff; --ink:#1f2328; --muted:#59636e; --line:#8c959f;
       --col:#ddf4ff; --col-s:#0969da; --panel:#f6f8fa; --panel-s:#d0d7de;
@@ -146,13 +146,14 @@
   <!-- ④ Push -->
   <path class="ln" d="M180,816 V906" marker-end="url(#a)"/>
   <text class="step" x="200" y="852">④ PUSH</text>
-  <text class="code" x="274" y="852">/review</text>
-  <text class="muted" x="200" y="872">checks standards, the PRD and the glossary — then push the branch and open a PR</text>
+  <text class="code" x="274" y="852">/review → /prove</text>
+  <text class="muted" x="200" y="872">/review checks correctness, standards, the PRD and the glossary.</text>
+  <text class="muted" x="200" y="888">/prove films the user stories in the real app — then push the branch and open a PR.</text>
 
   <!-- In Review -->
   <rect class="col" x="60" y="910" width="240" height="56" rx="8"/>
   <text class="colname" x="180" y="936" text-anchor="middle">IN REVIEW</text>
-  <text class="muted" x="180" y="954" text-anchor="middle">you review the PR</text>
+  <text class="muted" x="180" y="954" text-anchor="middle">watch the films, review the PR</text>
 
   <path class="ln" d="M180,966 V1036" marker-end="url(#a)"/>
   <text class="muted" x="200" y="1006">you merge — it never merges its own PR</text>
@@ -167,7 +168,7 @@
   <text class="muted" x="60" y="1176">Jira · Notion · GitHub Issues · any other tool. No other skill names one.</text>
 
   <text class="muted" x="40" y="1224">Side doors, code with no ticket:</text>
-  <text class="code" x="232" y="1224">/diagnose · /tdd · /prototype · /review on any branch</text>
+  <text class="code" x="232" y="1224">/diagnose · /tdd · /prototype · /review or /prove on any branch</text>
 
   <!-- Key -->
   <text class="step" x="40" y="1266">FOG AND SHARP, THE TWO GRILLING LANES</text>

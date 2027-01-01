@@ -6,10 +6,10 @@ My personal Claude Code configuration, synced across machines.
 
 | Path | What it is |
 | --- | --- |
-| `skills/` | Custom skills — a ticket workflow that works on any tracker (`create-ticket` / `create-epic` → `plan-ticket` → `grill-with-docs` → `to-prd` → `to-subtasks` → `implement` → `review`, all resting on `tracker`), plus the two pieces `grill-with-docs` composes (`grilling`, `domain-modeling`), and `tdd`, `diagnose`, `prototype`, `research`, `codebase-design`, `improve-codebase-architecture`, `wizard`, `writing-for-agents`, `retro`, `sync-config`, `wait-what`. |
+| `skills/` | Custom skills — a ticket workflow that works on any tracker (`create-ticket` / `create-epic` → `plan-ticket` → `grill-with-docs` → `to-prd` → `to-subtasks` → `implement` → `review` → `prove`, all resting on `tracker`), plus the two pieces `grill-with-docs` composes (`grilling`, `domain-modeling`) and the `desk` its questions run on, and `tdd`, `diagnose`, `prototype`, `research`, `codebase-design`, `improve-codebase-architecture`, `notion-project`, `wizard`, `writing-for-agents`, `retro`, `sync-config`, `wait-what`. |
 | `agents/` | Custom subagents. Markdown with frontmatter; the frontmatter sets the model, tools, and description. |
 | `workflows/` | Multi-agent orchestration scripts. Plain JS that fans out subagents with real control flow — loops, pipelines, adversarial verification. |
-| `mods/` | Mods — plugins loaded on every machine. `config-map` opens the dashboard; `commit-tree` draws the repo's commit tree; `ticket-peek` turns ticket keys in Claude's replies into links with a hover card; `codegraph` starts Codegraph's MCP server. |
+| `mods/` | Mods — plugins loaded on every machine. `config-map` opens the dashboard; `commit-tree` draws the repo's commit tree; `ticket-peek` turns ticket keys in Claude's replies into links with a hover card. |
 | `dashboard/` | A local page for managing all of this, and for seeing how each thing syncs. It also shows how often each skill gets used. |
 | `hooks/` | Hook scripts. `skill-usage.mjs` logs every skill use, whether you type `/name` or Claude loads it. Run `node ~/.claude/hooks/skill-usage.mjs report` to see every skill with its use count and last date, least used first. |
 | `usage/` | The skill-use logs: one append-only file per machine, so the logs never clash when they sync. Skill files are never touched. On a new machine, run `skill-usage.mjs backfill` once to count past uses from its session transcripts. |
@@ -36,7 +36,8 @@ To Plan  →  To Do  →  In Progress  →  In Review  →  Done
   is as welcome as a fully-argued proposal.
 - **To Do** — specced and ready. Each sub-task is marked `afk` or `hitl`, and those marks say
   whether an agent can start or you have to go first.
-- **In Progress / In Review / Done** — being built.
+- **In Progress / In Review / Done** — being built. A ticket in In Review has an open PR and, at
+  its top, films of its user stories to watch.
 
 **The rule that makes it worth trusting: nothing sits right of `To Plan` without a PRD
 on it.** Those columns are a promise that the thinking is finished. The rule is upheld at
@@ -100,7 +101,7 @@ the teamspace names (`WARD - Wardrobe App`), so a project needs no repo to be pl
 
 Four ways to touch the work — create, plan, write code, push — and each has its own door:
 
-![The ticket workflow: four ways in create tickets in To Plan; /plan-ticket routes each down a lane to To Do; /implement builds it; /review and a PR move it to In Review; you merge it to Done. The tracker skill sits under all of it.](docs/workflow.svg)
+![The ticket workflow: four ways in create tickets in To Plan; /plan-ticket routes each down a lane to To Do; /implement builds it; /review, /prove and a PR move it to In Review; you merge it to Done. The tracker skill sits under all of it.](docs/workflow.svg)
 
 The picture is [`docs/workflow.svg`](docs/workflow.svg), hand-written SVG that follows light and dark
 mode. Edit it as text when the flow changes; the dashboard's **Ticket flow** tab shows the same file.
@@ -140,6 +141,23 @@ were. So every call goes at the top of the PR, where you review it as a choice.
 It still stops at a sub-task marked `hitl`, since someone has already said that call needs you. It
 stops at a regression, it never merges its own PR, and it will not weaken a test to make it pass:
 a failing test it didn't expect is a **stop**, not an obstacle.
+
+### Review, then proof
+
+Before the PR opens, two things run over the whole ticket. `/review` reads the change on four
+axes kept apart, each in its own sub-agent: is it **correct**, does it follow the repo's
+**standards**, does it do what the **PRD** asked, and does it speak the **glossary**'s language.
+
+Then `/prove` acts out each user story from the PRD in the real app, films it, and puts the films
+on one private proof page. The proof link sits at the top of the PR, so reviewing it is watching
+and saying "looks good". Every story is either filmed, or checked behind the screen and said in plain words,
+or listed as not tried with the reason; anything that stood in for the real thing is named.
+
+The camera is one file, [`skills/prove/film.mjs`](skills/prove/film.mjs), copied into a project's
+stories folder the first time a ticket there is proved. It films a web app or an Electron window,
+needs `ffmpeg` and the `playwright` package, and films in Playwright's own browser or, without
+one, the Chrome or Edge already on the machine.
+Tests: `node --test 'skills/prove/test/*.test.mjs'`.
 
 ## Mods
 
@@ -190,14 +208,8 @@ one waits and tries again. Keys inside a table become links, with hoverable
 keys in a "Tickets:" row under the table. Tested with `claude plugin test
 mods/ticket-peek`.
 
-**`codegraph`** draws nothing: it is an MCP server carried as a mod, since a
-plugin's `.mcp.json` is the one way an MCP server syncs through this repo.
-`launch.mjs` finds the Codegraph app's bundled `mcp.js` — under `/Applications`
-on a Mac, under `%LOCALAPPDATA%\Programs` or `Program Files` on Windows — and
-runs it; set `CODEGRAPH_MCP` to that file's path if the app lives elsewhere. A
-machine without Codegraph shows the server as failed and nothing else. Its
-tools are named `mcp__plugin_codegraph_codegraph__*`. Don't also add it with
-`claude mcp add`, or it runs twice.
+Codegraph is not a mod any more: it comes as the `codegraph-app` plugin, from the marketplace
+`settings.json` names, and brings its own MCP server and skills.
 
 The two buttons draw on the band above the prompt, which is **one drawing shared by
 every mod**: a mod that returns its own tree there replaces what the mods beneath
@@ -278,8 +290,7 @@ git check-ignore -v .credentials.json history.jsonl projects/
 Note that `~/.claude.json` — one level *up*, outside this repo — holds your user
 ID, machine ID, prompt history, and MCP server configs (which often contain API
 keys). It's out of scope here and should stay that way. An MCP server with no
-secrets that every machine should have goes in a mod's `.mcp.json` instead, as
-`codegraph` does.
+secrets that every machine should have goes in a mod's `.mcp.json` instead.
 
 ## Setting up a second machine
 
